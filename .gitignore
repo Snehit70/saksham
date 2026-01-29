@@ -39,3 +39,6 @@ _generated/
 
 # vitest
 .vitest/
+
+# agent workspace
+.sisyphus/
