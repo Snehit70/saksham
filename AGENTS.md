@@ -1,0 +1,532 @@
+# Interview Prep Simulator - Agent Guidelines
+
+## Project Context
+
+- **Stack**: Next.js 14 (App Router) + Convex + Clerk + Vercel AI SDK + Tailwind + shadcn/ui
+- **Design**: Neo-Brutalist (anti-AI-slop)
+- **Testing**: TDD with Vitest + React Testing Library
+- **Reference Project**: `/home/snehit/projects/viva/` (Convex patterns on migration branch)
+
+## Key Patterns
+
+### Convex Auth Guard
+
+Always use auth helpers at the start of protected functions:
+
+```typescript
+import { requireAuth, requireAdmin } from "./auth";
+
+// For user-only functions
+export const myMutation = mutation({
+  handler: async (ctx, args) => {
+    const { user } = await requireAuth(ctx);
+    // ... rest of function
+  }
+});
+
+// For admin-only functions
+export const adminMutation = mutation({
+  handler: async (ctx, args) => {
+    const { user } = await requireAdmin(ctx);
+    // ... rest of function
+  }
+});
+```
+
+**Why**: Centralized auth logic, consistent error messages, type-safe user context.
+
+### Interview State Machine
+
+Valid transitions:
+
+```
+parsing → ready          (resume confirmed)
+ready → in_progress      (user starts)
+in_progress → paused     (admin stops)
+in_progress → feedback   (all questions done)
+paused → in_progress     (admin resumes)
+paused → completed       (admin force completes)
+feedback → completed     (feedback released)
+```
+
+**Invalid transitions** (must reject):
+- `ready` → `completed` (can't skip interview)
+- `feedback` → `in_progress` (can't restart after feedback)
+- `completed` → any state (terminal state)
+
+**Implementation**:
+```typescript
+// convex/lib/stateMachine.ts
+export function validateTransition(from: Status, to: Status): boolean {
+  const validTransitions: Record<Status, Status[]> = {
+    parsing: ['ready'],
+    ready: ['in_progress'],
+    in_progress: ['paused', 'feedback'],
+    paused: ['in_progress', 'completed'],
+    feedback: ['completed'],
+    completed: [],
+  };
+  
+  return validTransitions[from]?.includes(to) ?? false;
+}
+```
+
+### Chat Architecture
+
+```
+User Browser              Convex                AI Provider
+│                         │                     │
+│──── useChat() ──────────┼────── API Route ────────────▶│
+│◀─── streaming tokens ───┼◀───── streaming ─────────────│
+│                         │                     │
+│ onFinish callback       │
+│                         │                     │
+│ ┌──────▼──────┐         │
+│ │ Save to DB  │         │
+│ │ (messages)  │         │
+│ └──────┬──────┘         │
+│                         │                     │
+Admin Browser ◀── subscription ───┘
+```
+
+**Key Points**:
+- Use `useChat()` for user-facing streaming
+- Save messages to Convex via `onFinish` callback
+- Admin subscribes to Convex for real-time updates
+- **Never** stream token-by-token to DB
+
+**Example**:
+```typescript
+// src/app/api/interview/generate/route.ts
+export async function POST(req: Request) {
+  const { messages, interviewId } = await req.json();
+  
+  const result = await streamText({
+    model: openai('gpt-4'),
+    messages,
+    onFinish: async ({ text }) => {
+      // Save complete message to Convex
+      await convex.mutation(api.messages.create, {
+        interviewId,
+        role: 'ai',
+        content: text,
+      });
+    },
+  });
+  
+  return result.toAIStreamResponse();
+}
+```
+
+### Category Progression
+
+- **Intro**: 2 questions (warm-up, background)
+- **Technical**: 4 questions (skills, experience)
+- **Behavioral**: 4 questions (soft skills, scenarios)
+- **Total**: 10 questions max
+
+```typescript
+function getNextCategory(questionCount: number): Category | null {
+  if (questionCount < 2) return 'intro';
+  if (questionCount < 6) return 'technical';
+  if (questionCount < 10) return 'behavioral';
+  return null; // Interview complete
+}
+```
+
+## Neo-Brutalist Design Rules (MANDATORY)
+
+### ALWAYS
+
+✅ `rounded-none` on ALL elements
+✅ `border-4 border-black` on interactive elements
+✅ Hard offset shadows: `shadow-[4px_4px_0_0_#000]`
+✅ Space Grotesk for headings, Space Mono for body
+✅ Bold colors: `#FF5C00`, `#3300FF`, `#FFEE00`, `#FF0000`
+✅ Uppercase headings with tight tracking
+✅ Generous whitespace
+
+### NEVER (AI-Slop Patterns)
+
+❌ `rounded-lg`, `rounded-xl`, `rounded-full`
+❌ `shadow-sm`, `shadow-md`, `shadow-lg`
+❌ `bg-gray-*`, `text-gray-*` (except pure black/white)
+❌ Gradients (`bg-gradient-*`)
+❌ Blur effects (`backdrop-blur-*`)
+❌ Opacity (`opacity-*`)
+❌ Thin borders (`border`, `border-2`)
+❌ Generic fonts (system-ui, sans-serif)
+❌ Centered hero sections
+❌ Decorative SVG blobs/waves
+
+### Component Checklist
+
+Before committing any UI:
+- [ ] Zero rounded corners?
+- [ ] Thick black borders?
+- [ ] Hard offset shadow (not soft)?
+- [ ] Bold primary colors (not gray)?
+- [ ] Correct fonts (Space Grotesk/Mono)?
+- [ ] No gradients or blur?
+
+### Example Components
+
+**Button**:
+```tsx
+<button className="
+  border-4 border-black
+  bg-primary text-black
+  font-bold uppercase tracking-wide
+  px-6 py-3
+  shadow-[4px_4px_0_0_#000]
+  hover:translate-x-1 hover:translate-y-1
+  hover:shadow-none
+  active:translate-x-1 active:translate-y-1
+  transition-transform duration-100
+  rounded-none
+">
+  Click me
+</button>
+```
+
+**Input**:
+```tsx
+<input className="
+  border-4 border-black
+  bg-background
+  px-4 py-3
+  font-mono
+  focus:border-primary focus:outline-none
+  placeholder:text-muted-foreground
+  rounded-none
+" />
+```
+
+**Card**:
+```tsx
+<div className="
+  border-4 border-black
+  bg-background
+  p-6
+  shadow-[8px_8px_0_0_#000]
+  rounded-none
+">
+  {children}
+</div>
+```
+
+## Guardrails
+
+### Must NOT Implement (v2 Features)
+
+❌ **Coding round** - No code execution sandbox
+❌ **Voice/audio** - No WebRTC, no speech-to-text
+❌ **OCR for PDFs** - Show preview, user decides to re-upload
+❌ **Per-question feedback** - Summary only at end
+❌ **Multiple admin roles** - Single admin role, multiple users can have it
+❌ **Token-by-token DB streaming** - Use `onFinish` sync instead
+❌ **Auto-release of feedback** - Admin must review and release
+
+### Data Handling
+
+**PDF Processing**:
+```
+1. User uploads PDF
+2. Store in Convex storage (temporary)
+3. Extract text with pdf-parse
+4. AI structures data
+5. User confirms/edits
+6. Save to DB
+7. DELETE PDF from storage ← CRITICAL
+```
+
+**Why delete**: Privacy, storage costs, no need to keep binary after extraction.
+
+**Scan Detection**:
+```typescript
+// If extracted text is very short, likely a scan
+if (extractedText.length < 100) {
+  return {
+    warning: 'This PDF may be a scanned image. Text extraction may be incomplete.',
+    extractedText,
+  };
+}
+```
+
+## Testing Patterns
+
+### TDD Workflow
+
+```
+RED ──────▶ GREEN ──────▶ REFACTOR
+│           │             │
+│           │             │
+Write       Implement     Clean up
+failing     minimum       while
+test        code          keeping
+            to pass       green
+```
+
+### Mock AI Responses
+
+**NEVER** call live AI in tests:
+
+```typescript
+// src/test/mocks/ai.ts
+export function createMockAI(responses: string[]) {
+  let callCount = 0;
+  
+  return {
+    generate: vi.fn(async () => {
+      const response = responses[callCount] || 'Default response';
+      callCount++;
+      return { text: response };
+    }),
+  };
+}
+```
+
+### Component Testing
+
+```typescript
+// src/__tests__/components/Button.test.tsx
+describe('Button', () => {
+  it('has neo-brutalist styling', () => {
+    render(<Button>Click me</Button>);
+    const button = screen.getByRole('button');
+    
+    expect(button).toHaveClass('border-4', 'border-black', 'rounded-none');
+    expect(button).toHaveClass('shadow-[4px_4px_0_0_#000]');
+  });
+  
+  it('moves on hover', async () => {
+    render(<Button>Click me</Button>);
+    const button = screen.getByRole('button');
+    
+    await userEvent.hover(button);
+    expect(button).toHaveClass('hover:translate-x-1', 'hover:translate-y-1');
+  });
+});
+```
+
+### Integration Testing
+
+```typescript
+// src/__tests__/integration/user-flow.test.tsx
+describe('User Flow', () => {
+  it('completes full interview', async () => {
+    // 1. Upload resume
+    const file = new File(['resume text'], 'resume.pdf', { type: 'application/pdf' });
+    await userEvent.upload(screen.getByTestId('dropzone'), file);
+    
+    // 2. Confirm parsed data
+    await waitFor(() => screen.getByText('Confirm & Continue'));
+    await userEvent.click(screen.getByText('Confirm & Continue'));
+    
+    // 3. Start interview
+    await userEvent.click(screen.getByText('Start Interview'));
+    
+    // 4. Answer 10 questions
+    for (let i = 0; i < 10; i++) {
+      await userEvent.type(screen.getByRole('textbox'), `Answer ${i}`);
+      await userEvent.click(screen.getByText('Submit'));
+      await waitFor(() => screen.getByText(/Question \d+/));
+    }
+    
+    // 5. View feedback (pending)
+    await waitFor(() => screen.getByText('Pending admin review'));
+  });
+});
+```
+
+## Common Pitfalls
+
+### ❌ Don't: Stream to DB token-by-token
+
+```typescript
+// BAD
+const stream = await streamText({ model, messages });
+for await (const chunk of stream) {
+  await convex.mutation(api.messages.append, { chunk }); // Too many writes!
+}
+```
+
+### ✅ Do: Save on finish
+
+```typescript
+// GOOD
+const result = await streamText({
+  model,
+  messages,
+  onFinish: async ({ text }) => {
+    await convex.mutation(api.messages.create, { content: text });
+  },
+});
+```
+
+###  Don't: Skip auth checks
+
+```typescript
+// BAD
+export const deleteInterview = mutation({
+  handler: async (ctx, { id }) => {
+    await ctx.db.delete(id); // Anyone can delete!
+  }
+});
+```
+
+### ✅ Do: Always check auth
+
+```typescript
+// GOOD
+export const deleteInterview = mutation({
+  handler: async (ctx, { id }) => {
+    const { user } = await requireAuth(ctx);
+    const interview = await ctx.db.get(id);
+    
+    if (interview.userId !== user._id) {
+      throw new Error('Unauthorized');
+    }
+    
+    await ctx.db.delete(id);
+  }
+});
+```
+
+### ❌ Don't: Allow invalid state transitions
+
+```typescript
+// BAD
+export const completeInterview = mutation({
+  handler: async (ctx, { id }) => {
+    await ctx.db.patch(id, { status: 'completed' }); // From any state!
+  }
+});
+```
+
+### ✅ Do: Validate transitions
+
+```typescript
+// GOOD
+export const completeInterview = mutation({
+  handler: async (ctx, { id }) => {
+    const interview = await ctx.db.get(id);
+    
+    if (!validateTransition(interview.status, 'completed')) {
+      throw new Error(`Invalid transition: ${interview.status} → completed`);
+    }
+    
+    await ctx.db.patch(id, { status: 'completed' });
+  }
+});
+```
+
+## File Structure
+
+```
+interview-prep/
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   └── register/
+│   │   ├── interview/
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx
+│   │   │       └── results/
+│   │   ├── admin/
+│   │   │   ├── page.tsx
+│   │   │   └── interview/
+│   │   │       └── [id]/
+│   │   ├── history/
+│   │   ├── api/
+│   │   │   └── interview/
+│   │   │       └── generate/
+│   │   └── layout.tsx
+│   ├── components/
+│   │   ├── ui/              # shadcn components (customized)
+│   │   ├── resume/
+│   │   ├── interview/
+│   │   └── admin/
+│   ├── lib/
+│   │   ├── prompts.ts
+│   │   └── utils.ts
+│   ├── hooks/
+│   │   └── useInterview.ts
+│   ├── __tests__/
+│   │   ├── setup.test.ts
+│   │   ├── integration/
+│   │   └── unit/
+│   └── test/
+│       └── mocks/
+├── convex/
+│   ├── schema.ts
+│   ├── auth.ts
+│   ├── users.ts
+│   ├── resumes.ts
+│   ├── interviews.ts
+│   ├── messages.ts
+│   ├── feedback.ts
+│   ├── admin.ts
+│   ├── actions/
+│   │   ├── parseResume.ts
+│   │   └── generateFeedback.ts
+│   └── lib/
+│       └── stateMachine.ts
+└── public/
+```
+
+## Commit Messages
+
+Follow Conventional Commits:
+
+```
+feat: add resume upload with drag-drop
+fix: prevent invalid state transitions
+chore: setup vitest with react testing library
+refactor: extract auth helpers to separate file
+test: add integration tests for user flow
+docs: update architecture diagrams
+```
+
+**Format**: `<type>: <description>`
+- **type**: feat, fix, chore, refactor, test, docs
+- **description**: Lowercase, imperative mood, max 72 chars
+
+## Reference Patterns
+
+### Viva Project (Convex Patterns)
+
+Located at: `/home/snehit/projects/viva/`
+
+**Key files to reference**:
+- `convex/schema.ts` - Schema patterns
+- `convex/auth.ts` - Auth helpers
+- `src/app/ConvexClientProvider.tsx` - Client setup
+- `src/middleware.ts` - Route protection
+
+**Migration branch** has latest Convex patterns.
+
+## Quick Reference
+
+### State Machine States
+```
+parsing → ready → in_progress → feedback → completed
+                       ↓           ↑
+                     paused ───────┘
+```
+
+### Category Progression
+```
+Intro (0-1) → Technical (2-5) → Behavioral (6-9) → Feedback
+```
+
+### Admin Actions
+```
+View → Stop → Edit → Override → Release
+```
+
+### Data Flow
+```
+Upload → Parse → Confirm → Interview → Feedback → Release
+```
