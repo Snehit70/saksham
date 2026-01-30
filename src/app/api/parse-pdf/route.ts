@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-
-const pdf = require("pdf-parse");
+import { extractText } from "unpdf";
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth();
@@ -22,12 +21,14 @@ export async function POST(req: NextRequest) {
       throw new Error("Empty PDF file");
     }
 
-    const buffer = Buffer.from(arrayBuffer);
-    const data = await pdf(buffer);
+    const uint8Array = new Uint8Array(arrayBuffer);
+    const result = await extractText(uint8Array, { mergePages: true });
+    
+    const text = Array.isArray(result.text) ? result.text.join('\n') : result.text;
 
     return NextResponse.json({
-      text: data.text || "",
-      info: data.info || {},
+      text: text || "",
+      info: { pages: result.totalPages },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
