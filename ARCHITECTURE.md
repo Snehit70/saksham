@@ -56,7 +56,7 @@ Admin Browser ◀── subscription ───┘
 |-------|-------------|-----------------|----------------|
 | `parsing` | Resume is being parsed | User uploads PDF | Parsing completes |
 | `ready` | Resume confirmed, ready to start | User confirms parsed data | User clicks "Start Interview" |
-| `in_progress` | Interview is active | User starts OR admin resumes | 10 questions answered OR admin stops |
+| `in_progress` | Interview is active | User starts OR admin resumes | All questions answered OR admin stops |
 | `paused` | Admin has stopped the interview | Admin clicks "Stop" | Admin resumes OR force completes |
 | `feedback` | Feedback generated, awaiting admin review | Interview completes | Admin releases feedback |
 | `completed` | Interview finished, feedback released | Admin releases feedback | Terminal state |
@@ -68,7 +68,7 @@ Admin Browser ◀── subscription ───┘
 | `parsing` | `ready` | Resume confirmed | User |
 | `ready` | `in_progress` | Start interview | User |
 | `in_progress` | `paused` | Stop button | Admin |
-| `in_progress` | `feedback` | 10 questions answered | System |
+| `in_progress` | `feedback` | All questions answered (based on settings) | System |
 | `paused` | `in_progress` | Resume button | Admin |
 | `paused` | `completed` | Force complete | Admin |
 | `feedback` | `completed` | Release feedback | Admin |
@@ -91,6 +91,7 @@ Admin Browser ◀── subscription ───┘
 | **Override Feedback** | Edit feedback before release | Modify score/summary, flag as `adminOverride: true` | Yes |
 | **Resume** | Click "Resume" | Set state back to `in_progress`, AI continues | Yes |
 | **Force Complete** | Click "Complete" | Skip remaining questions, generate feedback | Yes |
+| **Configure Settings** | Edit interview settings | Update question counts per category | Yes |
 
 ### Edit Message Flow
 
@@ -129,27 +130,42 @@ Admin Browser ◀── subscription ───┘
 
 ### Interview Structure
 
-- **Total Questions**: 10 (fixed)
+- **Total Questions**: Admin-configurable (default: 10)
 - **Categories**: 3 (intro, technical, behavioral)
-- **Distribution**:
-  - Intro: 2 questions (warm-up, background)
-  - Technical: 4 questions (skills, experience)
-  - Behavioral: 4 questions (soft skills, scenarios)
+- **Distribution**: Admin-configurable per category (default: 2/4/4)
+  - Intro: warm-up, background
+  - Technical: skills, experience
+  - Behavioral: soft skills, scenarios
 
 ### Progression Logic
 
 ```typescript
-function getNextCategory(questionCount: number): Category {
-  if (questionCount < 2) return 'intro';
-  if (questionCount < 6) return 'technical';
-  if (questionCount < 10) return 'behavioral';
+function getNextCategory(
+  questionCount: number, 
+  settings: InterviewSettings
+): Category | null {
+  const { intro, technical, behavioral } = settings.categoryDistribution;
+  
+  if (questionCount < intro) return 'intro';
+  if (questionCount < intro + technical) return 'technical';
+  if (questionCount < settings.totalQuestions) return 'behavioral';
   return null; // Interview complete
 }
 ```
 
+### Settings Management
+
+- **Global Default**: System-wide default settings (2/4/4, total 10)
+- **Admin Override**: Admin can configure custom settings
+- **Interview Snapshot**: Settings frozen at interview creation (changing settings doesn't affect in-progress interviews)
+- **Validation Rules**:
+  - Minimum 1 question per category
+  - Maximum 20 total questions
+  - All three categories must be present
+
 ### Why This Structure?
 
-1. **Fixed Length**: Predictable time commitment for users
+1. **Flexible Length**: Admin controls time commitment based on role/level
 2. **Balanced**: Covers all key interview areas
 3. **Progressive**: Starts easy, builds to harder questions
 4. **Resume-Driven**: AI tailors questions to user's background
@@ -166,9 +182,10 @@ function getNextCategory(questionCount: number): Category {
 5. User reviews/edits parsed data
 6. User confirms → resume record created
 7. PDF deleted from storage
-8. Interview record created in 'ready' state
-9. User clicks "Start Interview"
-10. State transitions to 'in_progress'
+8. Fetch default interview settings (or admin-selected settings)
+9. Interview record created in 'ready' state with settings snapshot
+10. User clicks "Start Interview"
+11. State transitions to 'in_progress'
 ```
 
 ### Interview Question → Response → Next Question
@@ -179,21 +196,22 @@ function getNextCategory(questionCount: number): Category {
 3. API route:
    a. Validates interview state
    b. Saves user message to DB (onFinish)
-   c. Fetches resume data + previous Q&A
-   d. Generates prompt with category context
-   e. Calls AI provider (streaming)
-   f. Streams response to user
-   g. Saves AI message to DB (onFinish)
-   h. Increments question count
-   i. Checks if 10 questions reached
-4. If 10 questions: transition to 'feedback' state
-5. If < 10: wait for next user response
+   c. Fetches resume data + previous Q&A + interview settings
+   d. Determines current category based on settings
+   e. Generates prompt with category context
+   f. Calls AI provider (streaming)
+   g. Streams response to user
+   h. Saves AI message to DB (onFinish)
+   i. Increments question count
+   j. Checks if totalQuestions reached (from settings)
+4. If totalQuestions reached: transition to 'feedback' state
+5. If < totalQuestions: wait for next user response
 ```
 
 ### Feedback Generation → Release
 
 ```
-1. Interview completes (10 questions)
+1. Interview completes (totalQuestions reached)
 2. State transitions to 'feedback'
 3. Convex action triggered:
    a. Fetch all messages for interview
@@ -248,11 +266,27 @@ function getNextCategory(questionCount: number): Category {
 }
 ```
 
+#### interviewSettings
+```typescript
+{
+  totalQuestions: number; // 1-20
+  categoryDistribution: {
+    intro: number;
+    technical: number;
+    behavioral: number;
+  };
+  createdBy: Id<"users">; // admin who created
+  isDefault: boolean; // true for system default
+  createdAt: number;
+}
+```
+
 #### interviews
 ```typescript
 {
   userId: Id<"users">;
   resumeId: Id<"resumes">;
+  settingsId: Id<"interviewSettings">; // snapshot of settings at creation
   status: 'parsing' | 'ready' | 'in_progress' | 'paused' | 'feedback' | 'completed';
   currentCategory: 'intro' | 'technical' | 'behavioral' | null;
   questionCount: number;

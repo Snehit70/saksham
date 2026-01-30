@@ -120,19 +120,27 @@ export async function POST(req: Request) {
 
 ### Category Progression
 
-- **Intro**: 2 questions (warm-up, background)
-- **Technical**: 4 questions (skills, experience)
-- **Behavioral**: 4 questions (soft skills, scenarios)
-- **Total**: 10 questions max
+- **Admin-Configurable**: Question counts set by admin (default: 2/4/4, total 10)
+- **Intro**: warm-up, background questions
+- **Technical**: skills, experience questions
+- **Behavioral**: soft skills, scenarios questions
+- **Validation**: Min 1 per category, max 20 total
 
 ```typescript
-function getNextCategory(questionCount: number): Category | null {
-  if (questionCount < 2) return 'intro';
-  if (questionCount < 6) return 'technical';
-  if (questionCount < 10) return 'behavioral';
+function getNextCategory(
+  questionCount: number, 
+  settings: InterviewSettings
+): Category | null {
+  const { intro, technical, behavioral } = settings.categoryDistribution;
+  
+  if (questionCount < intro) return 'intro';
+  if (questionCount < intro + technical) return 'technical';
+  if (questionCount < settings.totalQuestions) return 'behavioral';
   return null; // Interview complete
 }
 ```
+
+**Settings Snapshot**: Interview stores settings at creation time, so changing global settings doesn't affect in-progress interviews.
 
 ## Neo-Brutalist Design Rules (MANDATORY)
 
@@ -237,7 +245,9 @@ Before committing any UI:
 4. AI structures data
 5. User confirms/edits
 6. Save to DB
-7. DELETE PDF from storage ← CRITICAL
+7. Fetch interview settings (default or admin-selected)
+8. Create interview with settings snapshot
+9. DELETE PDF from storage ← CRITICAL
 ```
 
 **Why delete**: Privacy, storage costs, no need to keep binary after extraction.
@@ -421,6 +431,27 @@ export const completeInterview = mutation({
 });
 ```
 
+### ❌ Don't: Hardcode question counts
+
+```typescript
+// BAD
+if (questionCount >= 10) {
+  await transitionToFeedback(ctx, { id });
+}
+```
+
+### ✅ Do: Use settings from interview
+
+```typescript
+// GOOD
+const interview = await ctx.db.get(id);
+const settings = await ctx.db.get(interview.settingsId);
+
+if (questionCount >= settings.totalQuestions) {
+  await transitionToFeedback(ctx, { id });
+}
+```
+
 ## File Structure
 
 ```
@@ -464,6 +495,7 @@ interview-prep/
 │   ├── auth.ts
 │   ├── users.ts
 │   ├── resumes.ts
+│   ├── interviewSettings.ts
 │   ├── interviews.ts
 │   ├── messages.ts
 │   ├── feedback.ts
@@ -516,17 +548,19 @@ parsing → ready → in_progress → feedback → completed
                      paused ───────┘
 ```
 
-### Category Progression
+### Category Progression (Admin-Configurable)
 ```
-Intro (0-1) → Technical (2-5) → Behavioral (6-9) → Feedback
+Intro (0 to N₁) → Technical (N₁ to N₂) → Behavioral (N₂ to Total) → Feedback
+Default: Intro (0-1) → Technical (2-5) → Behavioral (6-9) → Feedback
 ```
 
 ### Admin Actions
 ```
 View → Stop → Edit → Override → Release
+Configure Settings → Apply to New Interviews
 ```
 
 ### Data Flow
 ```
-Upload → Parse → Confirm → Interview → Feedback → Release
+Upload → Parse → Confirm → Fetch Settings → Interview → Feedback → Release
 ```
