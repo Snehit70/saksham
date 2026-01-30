@@ -95,18 +95,18 @@ Admin Browser ◀── subscription ───┘
 - Save messages to Convex via `onFinish` callback
 - Admin subscribes to Convex for real-time updates
 - **Never** stream token-by-token to DB
+- **Critical**: Sync Convex messages back to `useChat` state to prevent vanishing messages
 
-**Example**:
+**API Route Example**:
 ```typescript
 // src/app/api/interview/generate/route.ts
 export async function POST(req: Request) {
   const { messages, interviewId } = await req.json();
   
   const result = await streamText({
-    model: openai('gpt-4'),
+    model: google('gemini-2.5-flash'),
     messages,
     onFinish: async ({ text }) => {
-      // Save complete message to Convex
       await convex.mutation(api.messages.create, {
         interviewId,
         role: 'ai',
@@ -115,9 +115,39 @@ export async function POST(req: Request) {
     },
   });
   
-  return result.toAIStreamResponse();
+  return result.toUIMessageStreamResponse();
 }
 ```
+
+**Client State Sync**:
+```typescript
+// src/components/interview/ChatInterface.tsx
+const { messages, status, sendMessage, setMessages } = useChat({
+  transport: new DefaultChatTransport({
+    api: '/api/interview/generate',
+    body: { interviewId },
+  }),
+  messages: transformToUIMessages(initialMessages),
+});
+
+useEffect(() => {
+  const convexUIMessages = transformToUIMessages(initialMessages);
+  const currentMessageIds = new Set(messages.map(m => m.id));
+  const hasNewMessagesFromConvex = convexUIMessages.some(msg => !currentMessageIds.has(msg.id));
+  const convexHasMoreMessages = convexUIMessages.length > messages.length;
+  
+  if (hasNewMessagesFromConvex && convexHasMoreMessages) {
+    setMessages(convexUIMessages);
+  }
+}, [initialMessages, messages, setMessages]);
+```
+
+**Why State Sync is Required**:
+- `useChat` maintains internal state for streaming UI
+- `onFinish` saves to Convex (source of truth)
+- Without sync, streamed messages vanish after completion
+- Convex reactive queries provide new messages via `initialMessages`
+- `useEffect` detects new Convex messages and syncs to `useChat` state
 
 ### Category Progression
 
