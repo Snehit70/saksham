@@ -242,7 +242,7 @@ Before committing any UI:
 ```
 1. User uploads PDF
 2. Store in Convex storage (temporary)
-3. Extract text with pdf-parse
+3. Extract text with unpdf
 4. AI structures data
 5. User confirms/edits
 6. Save to DB
@@ -452,6 +452,78 @@ if (questionCount >= settings.totalQuestions) {
   await transitionToFeedback(ctx, { id });
 }
 ```
+
+## PDF Parsing in Serverless
+
+### Why unpdf (Not pdf-parse)
+
+**Problem**: `pdf-parse` requires native dependencies (`canvas`, `@napi-rs/canvas`) that fail in serverless environments with:
+```
+ReferenceError: DOMMatrix is not defined
+Cannot find module '@napi-rs/canvas'
+```
+
+**Solution**: `unpdf` is a pure JavaScript library designed for serverless environments.
+
+### unpdf Implementation
+
+**Next.js API Route**:
+```typescript
+import { extractText } from "unpdf";
+
+export async function POST(req: NextRequest) {
+  const arrayBuffer = await file.arrayBuffer();
+  const uint8Array = new Uint8Array(arrayBuffer);
+  
+  const result = await extractText(uint8Array, { mergePages: true });
+  const text = Array.isArray(result.text) ? result.text.join('\n') : result.text;
+  
+  return NextResponse.json({
+    text: text || "",
+    info: { pages: result.totalPages },
+  });
+}
+```
+
+**Convex Action**:
+```typescript
+"use node";
+
+import { extractText as extractPdfText } from "unpdf";
+
+export const extractText = action({
+  handler: async (ctx, args) => {
+    const arrayBuffer = await response.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+    
+    const result = await extractPdfText(uint8Array, { mergePages: true });
+    const text = Array.isArray(result.text) ? result.text.join('\n') : result.text;
+    
+    return {
+      text: text || "",
+      info: { pages: result.totalPages },
+    };
+  },
+});
+```
+
+### Key Differences from pdf-parse
+
+| Feature | pdf-parse | unpdf |
+|---------|-----------|-------|
+| **Native deps** | ✅ Required (canvas) | ❌ None |
+| **Serverless** | ❌ Fails | ✅ Works |
+| **Bundle size** | 2MB+ | 1.4MB |
+| **Input type** | Buffer | Uint8Array |
+| **Output** | `data.text` | `result.text` (string or string[]) |
+| **DOM polyfills** | ✅ Required | ❌ Not needed |
+
+### Important Notes
+
+1. **Always use Uint8Array**: Convert ArrayBuffer to Uint8Array, not Buffer
+2. **Handle array output**: `result.text` can be string or string[], always check type
+3. **No polyfills needed**: unpdf handles everything internally
+4. **Image extraction**: Requires optional `@napi-rs/canvas` (not needed for text)
 
 ## Running the Project
 
