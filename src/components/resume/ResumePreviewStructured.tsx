@@ -194,7 +194,7 @@ export default function ResumePreviewStructured({
                     variant="ghost"
                     size="sm"
                     onClick={() => startEditing("personalInfo")}
-                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                    className="h-8 border-4 border-black rounded-none hover:bg-primary hover:text-black"
                   >
                     <Edit2 className="h-4 w-4" />
                   </Button>
@@ -342,7 +342,7 @@ export default function ResumePreviewStructured({
                     variant="ghost"
                     size="sm"
                     onClick={() => startEditing("education")}
-                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                    className="h-8 border-4 border-black rounded-none hover:bg-primary hover:text-black"
                   >
                     <Edit2 className="h-4 w-4" />
                   </Button>
@@ -360,7 +360,7 @@ export default function ResumePreviewStructured({
                     <Button
                       onClick={saveEdit}
                       size="sm"
-                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                      className="border-4 border-black rounded-none bg-primary text-black hover:bg-primary/80"
                     >
                       Save
                     </Button>
@@ -368,7 +368,7 @@ export default function ResumePreviewStructured({
                       onClick={cancelEdit}
                       size="sm"
                       variant="outline"
-                      className="border-2 border-black rounded-none"
+                      className="border-4 border-black rounded-none"
                     >
                       Cancel
                     </Button>
@@ -402,7 +402,7 @@ export default function ResumePreviewStructured({
                     variant="ghost"
                     size="sm"
                     onClick={() => startEditing("experience")}
-                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                    className="h-8 border-4 border-black rounded-none hover:bg-primary hover:text-black"
                   >
                     <Edit2 className="h-4 w-4" />
                   </Button>
@@ -420,7 +420,7 @@ export default function ResumePreviewStructured({
                     <Button
                       onClick={saveEdit}
                       size="sm"
-                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                      className="border-4 border-black rounded-none bg-primary text-black hover:bg-primary/80"
                     >
                       Save
                     </Button>
@@ -428,7 +428,7 @@ export default function ResumePreviewStructured({
                       onClick={cancelEdit}
                       size="sm"
                       variant="outline"
-                      className="border-2 border-black rounded-none"
+                      className="border-4 border-black rounded-none"
                     >
                       Cancel
                     </Button>
@@ -462,7 +462,7 @@ export default function ResumePreviewStructured({
                     variant="ghost"
                     size="sm"
                     onClick={() => startEditing("skills")}
-                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                    className="h-8 border-4 border-black rounded-none hover:bg-primary hover:text-black"
                   >
                     <Edit2 className="h-4 w-4" />
                   </Button>
@@ -480,7 +480,7 @@ export default function ResumePreviewStructured({
                     <Button
                       onClick={saveEdit}
                       size="sm"
-                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                      className="border-4 border-black rounded-none bg-primary text-black hover:bg-primary/80"
                     >
                       Save
                     </Button>
@@ -488,7 +488,7 @@ export default function ResumePreviewStructured({
                       onClick={cancelEdit}
                       size="sm"
                       variant="outline"
-                      className="border-2 border-black rounded-none"
+                      className="border-4 border-black rounded-none"
                     >
                       Cancel
                     </Button>
@@ -517,7 +517,7 @@ export default function ResumePreviewStructured({
                     variant="ghost"
                     size="sm"
                     onClick={() => startEditing("projects")}
-                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                    className="h-8 border-4 border-black rounded-none hover:bg-primary hover:text-black"
                   >
                     <Edit2 className="h-4 w-4" />
                   </Button>
@@ -542,7 +542,7 @@ export default function ResumePreviewStructured({
                           onClick={() => removeProject(idx)}
                           size="sm"
                           variant="destructive"
-                          className="border-2 border-black rounded-none"
+                          className="border-4 border-black rounded-none"
                         >
                           Remove
                         </Button>
