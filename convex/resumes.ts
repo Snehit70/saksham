@@ -65,7 +65,11 @@ export const updateParsedData = mutation({
       confirmed: true,
     });
     
-    await ctx.storage.delete(resume.storageId);
+    try {
+      await ctx.storage.delete(resume.storageId);
+    } catch (error) {
+      console.warn(`Storage file ${resume.storageId} not found, skipping deletion`);
+    }
   },
 });
 
