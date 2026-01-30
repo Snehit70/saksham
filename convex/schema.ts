@@ -12,6 +12,7 @@ export default defineSchema({
 
   resumes: defineTable({
     userId: v.id("users"),
+    storageId: v.string(),
     extractedText: v.string(),
     skills: v.array(v.string()),
     experience: v.array(v.string()),
