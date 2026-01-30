@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Check, RefreshCw, Edit2 } from "lucide-react";
 
 export interface PersonalInfo {
@@ -41,6 +42,8 @@ export default function ResumePreviewStructured({
   const [localData, setLocalData] = useState<StructuredResumeData>(data);
   const [editingSection, setEditingSection] = useState<string | null>(null);
   const [editBuffer, setEditBuffer] = useState<string>("");
+  const [editingPersonalInfo, setEditingPersonalInfo] = useState<PersonalInfo | null>(null);
+  const [editingProjects, setEditingProjects] = useState<Project[]>([]);
 
   const hasAnyData =
     localData.personalInfo ||
@@ -53,9 +56,14 @@ export default function ResumePreviewStructured({
     setEditingSection(section);
     switch (section) {
       case "personalInfo":
-        if (localData.personalInfo) {
-          setEditBuffer(JSON.stringify(localData.personalInfo, null, 2));
-        }
+        setEditingPersonalInfo(localData.personalInfo || {
+          name: "",
+          email: "",
+          phone: "",
+          location: "",
+          linkedin: "",
+          github: "",
+        });
         break;
       case "education":
         setEditBuffer(localData.education.join("\n"));
@@ -67,9 +75,7 @@ export default function ResumePreviewStructured({
         setEditBuffer(localData.skills.join(", "));
         break;
       case "projects":
-        if (localData.projects) {
-          setEditBuffer(JSON.stringify(localData.projects, null, 2));
-        }
+        setEditingProjects(localData.projects || []);
         break;
     }
   };
@@ -78,15 +84,6 @@ export default function ResumePreviewStructured({
     if (!editingSection) return;
 
     switch (editingSection) {
-      case "personalInfo":
-        try {
-          const parsed = JSON.parse(editBuffer);
-          setLocalData({ ...localData, personalInfo: parsed });
-        } catch (error) {
-          alert("Invalid JSON format for Personal Info");
-          return;
-        }
-        break;
       case "education":
         setLocalData({
           ...localData,
@@ -105,18 +102,58 @@ export default function ResumePreviewStructured({
           skills: editBuffer.split(",").map((s) => s.trim()).filter(Boolean),
         });
         break;
-      case "projects":
-        try {
-          const parsed = JSON.parse(editBuffer);
-          setLocalData({ ...localData, projects: parsed });
-        } catch (error) {
-          alert("Invalid JSON format for Projects");
-          return;
-        }
-        break;
     }
     setEditingSection(null);
     setEditBuffer("");
+  };
+
+  const savePersonalInfo = () => {
+    if (!editingPersonalInfo) return;
+
+    if (!editingPersonalInfo.name || !editingPersonalInfo.email || !editingPersonalInfo.phone) {
+      alert("Name, Email, and Phone are required");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(editingPersonalInfo.email)) {
+      alert("Invalid email format");
+      return;
+    }
+
+    setLocalData({ ...localData, personalInfo: editingPersonalInfo });
+    setEditingSection(null);
+    setEditingPersonalInfo(null);
+  };
+
+  const addProject = () => {
+    setEditingProjects([
+      ...editingProjects,
+      { name: "", description: "", technologies: [] }
+    ]);
+  };
+
+  const removeProject = (index: number) => {
+    setEditingProjects(editingProjects.filter((_, i) => i !== index));
+  };
+
+  const updateProject = (index: number, field: keyof Project, value: any) => {
+    const updated = [...editingProjects];
+    updated[index] = { ...updated[index], [field]: value };
+    setEditingProjects(updated);
+  };
+
+  const saveProjects = () => {
+    const invalid = editingProjects.some(p => !p.name || !p.description);
+    if (invalid) {
+      alert("Each project must have a name and description");
+      return;
+    }
+
+    const validProjects = editingProjects.filter(p => p.name && p.description);
+    setLocalData({ ...localData, projects: validProjects.length > 0 ? validProjects : undefined });
+    setEditingSection(null);
+    setEditingProjects([]);
   };
 
   const cancelEdit = () => {
@@ -159,19 +196,82 @@ export default function ResumePreviewStructured({
                   </Button>
                 )}
               </div>
-              {editingSection === "personalInfo" ? (
-                <div className="space-y-3">
-                  <textarea
-                    value={editBuffer}
-                    onChange={(e) => setEditBuffer(e.target.value)}
-                    className="w-full h-48 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
-                    placeholder="JSON format: { name, email, phone, location?, linkedin?, github? }"
-                  />
-                  <div className="flex gap-2">
+              {editingSection === "personalInfo" && editingPersonalInfo ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      Name <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      value={editingPersonalInfo.name}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, name: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      Email <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      type="email"
+                      value={editingPersonalInfo.email}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, email: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      Phone <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      type="tel"
+                      value={editingPersonalInfo.phone}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, phone: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      Location
+                    </label>
+                    <Input
+                      value={editingPersonalInfo.location || ""}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, location: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      LinkedIn
+                    </label>
+                    <Input
+                      type="url"
+                      value={editingPersonalInfo.linkedin || ""}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, linkedin: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                      placeholder="https://linkedin.com/in/username"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-sm mb-2 text-black">
+                      GitHub
+                    </label>
+                    <Input
+                      type="url"
+                      value={editingPersonalInfo.github || ""}
+                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, github: e.target.value })}
+                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                      placeholder="https://github.com/username"
+                    />
+                  </div>
+                  <div className="flex gap-2 pt-2">
                     <Button
-                      onClick={saveEdit}
+                      onClick={savePersonalInfo}
                       size="sm"
-                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                      className="border-4 border-black rounded-none bg-primary text-black hover:bg-primary/80 shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
                     >
                       Save
                     </Button>
@@ -179,7 +279,7 @@ export default function ResumePreviewStructured({
                       onClick={cancelEdit}
                       size="sm"
                       variant="outline"
-                      className="border-2 border-black rounded-none"
+                      className="border-4 border-black rounded-none shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
                     >
                       Cancel
                     </Button>
@@ -412,27 +512,83 @@ export default function ResumePreviewStructured({
                   </Button>
                 )}
               </div>
-              {editingSection === "projects" ? (
-                <div className="space-y-3">
-                  <textarea
-                    value={editBuffer}
-                    onChange={(e) => setEditBuffer(e.target.value)}
-                    className="w-full h-48 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
-                    placeholder="JSON format: [{ name, description, technologies? }]"
-                  />
-                  <div className="flex gap-2">
+              {editingSection === "projects" && editingProjects ? (
+                <div className="space-y-6">
+                  {editingProjects.map((project, idx) => (
+                    <div key={idx} className="border-4 border-black p-4 space-y-3 bg-white rounded-none">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-black text-sm uppercase tracking-wide text-black">
+                          Project {idx + 1}
+                        </h4>
+                        <Button
+                          onClick={() => removeProject(idx)}
+                          size="sm"
+                          variant="destructive"
+                          className="border-2 border-black rounded-none"
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                      
+                      <div>
+                        <label className="block font-bold text-sm mb-2 text-black">
+                          Name <span className="text-destructive">*</span>
+                        </label>
+                        <Input
+                          value={project.name}
+                          onChange={(e) => updateProject(idx, 'name', e.target.value)}
+                          className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                          required
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block font-bold text-sm mb-2 text-black">
+                          Description <span className="text-destructive">*</span>
+                        </label>
+                        <textarea
+                          value={project.description}
+                          onChange={(e) => updateProject(idx, 'description', e.target.value)}
+                          className="w-full h-24 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                          required
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block font-bold text-sm mb-2 text-black">
+                          Technologies <span className="text-muted-foreground text-xs">(comma-separated)</span>
+                        </label>
+                        <Input
+                          value={project.technologies?.join(", ") || ""}
+                          onChange={(e) => updateProject(idx, 'technologies', e.target.value.split(",").map(s => s.trim()).filter(Boolean))}
+                          className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                          placeholder="React, Node.js, MongoDB"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  
+                  <Button
+                    onClick={addProject}
+                    variant="outline"
+                    className="w-full border-4 border-black rounded-none shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
+                  >
+                    + Add Project
+                  </Button>
+                  
+                  <div className="flex gap-2 pt-2">
                     <Button
-                      onClick={saveEdit}
+                      onClick={saveProjects}
                       size="sm"
-                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                      className="border-4 border-black rounded-none bg-primary text-black hover:bg-primary/80 shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
                     >
-                      Save
+                      Save All
                     </Button>
                     <Button
                       onClick={cancelEdit}
                       size="sm"
                       variant="outline"
-                      className="border-2 border-black rounded-none"
+                      className="border-4 border-black rounded-none shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
                     >
                       Cancel
                     </Button>
