@@ -43,6 +43,8 @@ export const updateParsedData = mutation({
       extractedText: args.text,
       confirmed: true,
     });
+    
+    await ctx.storage.delete(resume.storageId);
   },
 });
 

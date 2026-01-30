@@ -1,7 +1,7 @@
 "use client";
 
 import { ConvexReactClient, Authenticated, Unauthenticated, AuthLoading, useMutation, useQuery } from "convex/react";
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { api } from "../../convex/_generated/api";
@@ -12,9 +12,11 @@ function UserSyncGate({ children }: { children: ReactNode }) {
   const { user: clerkUser } = useUser();
   const syncUser = useMutation(api.users.syncUser);
   const convexUser = useQuery(api.users.getUser);
+  const hasSynced = useRef(false);
 
   useEffect(() => {
-    if (clerkUser && convexUser === null) {
+    if (clerkUser && convexUser === null && !hasSynced.current) {
+      hasSynced.current = true;
       syncUser({
         clerkId: clerkUser.id,
         email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
