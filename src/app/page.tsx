@@ -47,7 +47,8 @@ export default function LandingPage() {
         });
         
         if (!parseResponse.ok) {
-          throw new Error("Failed to parse PDF");
+          const errorData = await parseResponse.json();
+          throw new Error(errorData.error || "Failed to parse PDF");
         }
         
         const { text } = await parseResponse.json();
