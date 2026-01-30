@@ -115,7 +115,7 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
         {isUploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
             <div className="text-center">
-              <div className="w-16 h-16 border-8 border-muted border-t-primary rounded-full animate-spin mb-4 mx-auto" />
+              <div className="w-16 h-16 border-8 border-muted border-t-primary animate-spin mb-4 mx-auto" />
               <p className="font-bold uppercase animate-pulse">Processing...</p>
             </div>
           </div>
