@@ -6,7 +6,7 @@
 
 ## Convex Architecture
 - **Action Context**: `ActionCtx` does not have access to `ctx.db`. You cannot run direct database queries in actions. Instead, use `ctx.runQuery` or `ctx.runMutation` to call internal functions that handle data access.
-- **Polyfills in Node Environment**: When using browser-targeted libraries like `pdfjs-dist` (via `pdf-parse` dependencies) in a Convex Node.js action, you may need to polyfill globals like `DOMMatrix`, `ImageData`, and `Path2D` if the library assumes a browser environment.
+- **PDF Parsing in Serverless**: Use `unpdf` instead of `pdf-parse` for serverless environments. `pdf-parse` requires native dependencies (`canvas`, `@napi-rs/canvas`) that fail with `DOMMatrix is not defined` errors. `unpdf` is pure JavaScript with zero native dependencies and works across all serverless platforms (Vercel, Cloudflare Workers, AWS Lambda).
 - **Deployment & Env Vars**: Convex requires environment variables (like `OPENAI_API_KEY`) to be set in the Dashboard for production/cloud dev environments. `.env.local` is only for the client-side Next.js app or local dev scripts.
 
 ## Vercel AI SDK

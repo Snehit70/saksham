@@ -184,15 +184,15 @@ bunx shadcn-ui@latest add button input card badge
 
 ### PDF Processing
 
-**pdf-parse**
-- **Version**: Latest
-- **Why**: Simple, no external dependencies, works in Node.js
-- **Usage**: Extract text from uploaded PDFs
+**unpdf**
+- **Version**: 1.4.0
+- **Why**: Serverless-compatible, zero native dependencies, pure JavaScript
+- **Usage**: Extract text from uploaded PDFs in Next.js/Convex serverless functions
+- **Advantages**: Works in Vercel, Cloudflare Workers, AWS Lambda without canvas/DOMMatrix
 
 **Installation**:
 ```bash
-bun add pdf-parse
-bun add -d @types/pdf-parse
+bun add unpdf
 ```
 
 **PDF Flow**:
@@ -203,7 +203,7 @@ User Upload (PDF)
 Convex Storage ──────▶ Store temporarily
     │
     ▼
-Convex Action ──────▶ pdf-parse (extract text)
+Convex Action ──────▶ unpdf (extract text)
     │
     ▼
 AI Structuring ──────▶ Parse into skills/experience/education
@@ -340,7 +340,7 @@ interview-prep/
 ├── ai (latest)
 │   └── @ai-sdk/openai (latest)
 ├── tailwindcss (3.x)
-├── pdf-parse (latest)
+├── unpdf (1.4.0)
 ├── vitest (latest)
 │   ├── @testing-library/react (latest)
 │   └── jsdom (latest)
