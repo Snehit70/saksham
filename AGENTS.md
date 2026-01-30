@@ -3,6 +3,7 @@
 ## Project Context
 
 - **Stack**: Next.js 14 (App Router) + Convex + Clerk + Vercel AI SDK + Tailwind + shadcn/ui
+- **AI Model**: Google Gemini 2.5 Flash (`gemini-2.5-flash` via `@ai-sdk/google`)
 - **Design**: Neo-Brutalist (anti-AI-slop)
 - **Testing**: TDD with Vitest + React Testing Library
 - **Reference Project**: `/home/snehit/projects/viva/` (Convex patterns on migration branch)
