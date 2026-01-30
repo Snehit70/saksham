@@ -38,14 +38,63 @@ export default function ResumePreviewStructured({
   onConfirm,
   onRetake,
 }: ResumePreviewStructuredProps) {
+  const [localData, setLocalData] = useState<StructuredResumeData>(data);
   const [editingSection, setEditingSection] = useState<string | null>(null);
+  const [editBuffer, setEditBuffer] = useState<string>("");
 
   const hasAnyData =
-    data.personalInfo ||
-    data.education.length > 0 ||
-    data.experience.length > 0 ||
-    data.skills.length > 0 ||
-    (data.projects && data.projects.length > 0);
+    localData.personalInfo ||
+    localData.education.length > 0 ||
+    localData.experience.length > 0 ||
+    localData.skills.length > 0 ||
+    (localData.projects && localData.projects.length > 0);
+
+  const startEditing = (section: string) => {
+    setEditingSection(section);
+    switch (section) {
+      case "education":
+        setEditBuffer(localData.education.join("\n"));
+        break;
+      case "experience":
+        setEditBuffer(localData.experience.join("\n"));
+        break;
+      case "skills":
+        setEditBuffer(localData.skills.join(", "));
+        break;
+    }
+  };
+
+  const saveEdit = () => {
+    if (!editingSection) return;
+
+    switch (editingSection) {
+      case "education":
+        setLocalData({
+          ...localData,
+          education: editBuffer.split("\n").filter((line) => line.trim()),
+        });
+        break;
+      case "experience":
+        setLocalData({
+          ...localData,
+          experience: editBuffer.split("\n").filter((line) => line.trim()),
+        });
+        break;
+      case "skills":
+        setLocalData({
+          ...localData,
+          skills: editBuffer.split(",").map((s) => s.trim()).filter(Boolean),
+        });
+        break;
+    }
+    setEditingSection(null);
+    setEditBuffer("");
+  };
+
+  const cancelEdit = () => {
+    setEditingSection(null);
+    setEditBuffer("");
+  };
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
@@ -65,7 +114,7 @@ export default function ResumePreviewStructured({
             </div>
           )}
 
-          {data.personalInfo && (
+          {localData.personalInfo && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
@@ -82,123 +131,213 @@ export default function ResumePreviewStructured({
               </div>
               <div className="space-y-2 font-mono text-sm">
                 <p className="text-black">
-                  <span className="font-bold">Name:</span> {data.personalInfo.name}
+                  <span className="font-bold">Name:</span> {localData.personalInfo.name}
                 </p>
                 <p className="text-black">
-                  <span className="font-bold">Email:</span> {data.personalInfo.email}
+                  <span className="font-bold">Email:</span> {localData.personalInfo.email}
                 </p>
                 <p className="text-black">
-                  <span className="font-bold">Phone:</span> {data.personalInfo.phone}
+                  <span className="font-bold">Phone:</span> {localData.personalInfo.phone}
                 </p>
-                {data.personalInfo.location && (
+                {localData.personalInfo.location && (
                   <p className="text-black">
-                    <span className="font-bold">Location:</span> {data.personalInfo.location}
+                    <span className="font-bold">Location:</span> {localData.personalInfo.location}
                   </p>
                 )}
-                {data.personalInfo.linkedin && (
+                {localData.personalInfo.linkedin && (
                   <p className="text-black">
-                    <span className="font-bold">LinkedIn:</span> {data.personalInfo.linkedin}
+                    <span className="font-bold">LinkedIn:</span> {localData.personalInfo.linkedin}
                   </p>
                 )}
-                {data.personalInfo.github && (
+                {localData.personalInfo.github && (
                   <p className="text-black">
-                    <span className="font-bold">GitHub:</span> {data.personalInfo.github}
+                    <span className="font-bold">GitHub:</span> {localData.personalInfo.github}
                   </p>
                 )}
               </div>
             </div>
           )}
 
-          {data.personalInfo && (data.education.length > 0 || data.experience.length > 0 || data.skills.length > 0 || (data.projects && data.projects.length > 0)) && (
+          {localData.personalInfo && (localData.education.length > 0 || localData.experience.length > 0 || localData.skills.length > 0 || (localData.projects && localData.projects.length > 0)) && (
             <div className="border-t-2 border-black/20" />
           )}
 
-          {data.education.length > 0 && (
+          {localData.education.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
                   Education
                 </h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingSection("education")}
-                  className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
+                {editingSection !== "education" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEditing("education")}
+                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              <ul className="space-y-2 font-mono text-sm">
-                {data.education.map((edu, idx) => (
-                  <li key={idx} className="text-black flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>{edu}</span>
-                  </li>
-                ))}
-              </ul>
+              {editingSection === "education" ? (
+                <div className="space-y-3">
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full h-32 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                    placeholder="One entry per line"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={saveEdit}
+                      size="sm"
+                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      onClick={cancelEdit}
+                      size="sm"
+                      variant="outline"
+                      className="border-2 border-black rounded-none"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <ul className="space-y-2 font-mono text-sm">
+                  {localData.education.map((edu, idx) => (
+                    <li key={idx} className="text-black flex items-start">
+                      <span className="mr-2">•</span>
+                      <span>{edu}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
-          {data.education.length > 0 && (data.experience.length > 0 || data.skills.length > 0 || (data.projects && data.projects.length > 0)) && (
+          {localData.education.length > 0 && (localData.experience.length > 0 || localData.skills.length > 0 || (localData.projects && localData.projects.length > 0)) && (
             <div className="border-t-2 border-black/20" />
           )}
 
-          {data.experience.length > 0 && (
+          {localData.experience.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
                   Experience
                 </h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingSection("experience")}
-                  className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
+                {editingSection !== "experience" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEditing("experience")}
+                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              <ul className="space-y-2 font-mono text-sm">
-                {data.experience.map((exp, idx) => (
-                  <li key={idx} className="text-black flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>{exp}</span>
-                  </li>
-                ))}
-              </ul>
+              {editingSection === "experience" ? (
+                <div className="space-y-3">
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full h-32 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                    placeholder="One entry per line"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={saveEdit}
+                      size="sm"
+                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      onClick={cancelEdit}
+                      size="sm"
+                      variant="outline"
+                      className="border-2 border-black rounded-none"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <ul className="space-y-2 font-mono text-sm">
+                  {localData.experience.map((exp, idx) => (
+                    <li key={idx} className="text-black flex items-start">
+                      <span className="mr-2">•</span>
+                      <span>{exp}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
-          {data.experience.length > 0 && (data.skills.length > 0 || (data.projects && data.projects.length > 0)) && (
+          {localData.experience.length > 0 && (localData.skills.length > 0 || (localData.projects && localData.projects.length > 0)) && (
             <div className="border-t-2 border-black/20" />
           )}
 
-          {data.skills.length > 0 && (
+          {localData.skills.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
                   Skills
                 </h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingSection("skills")}
-                  className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
+                {editingSection !== "skills" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEditing("skills")}
+                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              <p className="font-mono text-sm text-black">
-                {data.skills.join(", ")}
-              </p>
+              {editingSection === "skills" ? (
+                <div className="space-y-3">
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full h-24 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                    placeholder="Comma-separated skills"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={saveEdit}
+                      size="sm"
+                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      onClick={cancelEdit}
+                      size="sm"
+                      variant="outline"
+                      className="border-2 border-black rounded-none"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className="font-mono text-sm text-black">
+                  {localData.skills.join(", ")}
+                </p>
+              )}
             </div>
           )}
 
-          {data.skills.length > 0 && data.projects && data.projects.length > 0 && (
+          {localData.skills.length > 0 && localData.projects && localData.projects.length > 0 && (
             <div className="border-t-2 border-black/20" />
           )}
 
-          {data.projects && data.projects.length > 0 && (
+          {localData.projects && localData.projects.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
@@ -214,7 +353,7 @@ export default function ResumePreviewStructured({
                 </Button>
               </div>
               <ul className="space-y-3 font-mono text-sm">
-                {data.projects.map((project, idx) => (
+                {localData.projects.map((project, idx) => (
                   <li key={idx} className="text-black">
                     <p className="font-bold">{project.name}</p>
                     <p className="mt-1">{project.description}</p>
@@ -240,7 +379,7 @@ export default function ResumePreviewStructured({
             Re-upload
           </Button>
           <Button
-            onClick={() => onConfirm(data)}
+            onClick={() => onConfirm(localData)}
             className="w-full sm:w-auto bg-primary text-black border-4 border-black rounded-none shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase"
           >
             <Check className="mr-2 h-4 w-4" />
