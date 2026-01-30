@@ -1,19 +1,8 @@
 "use node";
 
-if (typeof global.DOMMatrix === 'undefined') {
-  (global as any).DOMMatrix = class DOMMatrix {};
-}
-if (typeof global.ImageData === 'undefined') {
-  (global as any).ImageData = class ImageData {};
-}
-if (typeof global.Path2D === 'undefined') {
-  (global as any).Path2D = class Path2D {};
-}
-
 import { action } from "../_generated/server";
 import { v } from "convex/values";
-// @ts-ignore
-const pdf = require("pdf-parse");
+import { extractText as extractPdfText } from "unpdf";
 
 export const extractText = action({
   args: { fileUrl: v.string() },
@@ -30,13 +19,15 @@ export const extractText = action({
       throw new Error("Empty PDF file");
     }
     
-    const buffer = Buffer.from(arrayBuffer);
-    
     try {
-      const data = await pdf(buffer);
+      const uint8Array = new Uint8Array(arrayBuffer);
+      const result = await extractPdfText(uint8Array, { mergePages: true });
+      
+      const text = Array.isArray(result.text) ? result.text.join('\n') : result.text;
+      
       return {
-        text: data.text || "",
-        info: data.info || {},
+        text: text || "",
+        info: { pages: result.totalPages },
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
