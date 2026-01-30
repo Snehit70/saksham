@@ -16,7 +16,7 @@ export const create = mutation({
       .first();
 
     if (!settings) {
-      const settingsId = await ctx.db.insert("interviewSettings", {
+      await ctx.db.insert("interviewSettings", {
         totalQuestions: 10,
         categoryDistribution: {
           intro: 2,
@@ -27,7 +27,11 @@ export const create = mutation({
         createdBy: user._id,
         createdAt: Date.now(),
       });
-      settings = await ctx.db.get(settingsId);
+      
+      settings = await ctx.db
+        .query("interviewSettings")
+        .filter((q) => q.eq(q.field("isDefault"), true))
+        .first();
       
       if (!settings) {
         throw new Error("Failed to create default settings");
