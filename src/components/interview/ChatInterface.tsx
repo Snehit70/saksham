@@ -63,11 +63,11 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
   }, [messages]);
 
   useEffect(() => {
-    if (messages.length === 0 && !hasTriggeredFirstQuestion.current) {
+    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status === 'idle') {
       hasTriggeredFirstQuestion.current = true;
       sendMessage({ text: 'START_INTERVIEW' });
     }
-  }, [messages.length, sendMessage]);
+  }, [messages.length, sendMessage, status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
