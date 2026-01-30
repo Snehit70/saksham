@@ -13,6 +13,7 @@ export default function InterviewPage() {
   
   const interview = useQuery(api.interviews.get, { id: interviewId });
   const settings = useQuery(api.interviewSettings.get, interview?.settingsId ? { id: interview.settingsId } : "skip");
+  const messages = useQuery(api.messages.list, { interviewId });
 
   if (!interview || !settings) {
     return (
@@ -29,7 +30,10 @@ export default function InterviewPage() {
         totalQuestions={settings.totalQuestions}
         category={interview.currentCategory}
       />
-      <ChatInterface interviewId={interviewId} />
+      <ChatInterface 
+        interviewId={interviewId} 
+        initialMessages={messages || []}
+      />
     </div>
   );
 }

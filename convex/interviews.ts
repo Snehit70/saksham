@@ -10,13 +10,32 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const { user } = await requireAuth(ctx);
 
-    const settings = await ctx.db
+    let settings = await ctx.db
       .query("interviewSettings")
       .filter((q) => q.eq(q.field("isDefault"), true))
       .first();
 
     if (!settings) {
-      throw new Error("System configuration error: Default settings not found");
+      await ctx.db.insert("interviewSettings", {
+        totalQuestions: 10,
+        categoryDistribution: {
+          intro: 2,
+          technical: 4,
+          behavioral: 4,
+        },
+        isDefault: true,
+        createdBy: user._id,
+        createdAt: Date.now(),
+      });
+      
+      settings = await ctx.db
+        .query("interviewSettings")
+        .filter((q) => q.eq(q.field("isDefault"), true))
+        .first();
+      
+      if (!settings) {
+        throw new Error("Failed to create default settings");
+      }
     }
 
     const interviewId = await ctx.db.insert("interviews", {

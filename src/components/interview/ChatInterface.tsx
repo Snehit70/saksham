@@ -2,12 +2,16 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, User, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
 
 interface ChatInterfaceProps {
   interviewId: string;
@@ -15,14 +19,42 @@ interface ChatInterfaceProps {
   onComplete?: () => void;
 }
 
+function transformToUIMessages(convexMessages: any[]) {
+  return convexMessages.map(msg => ({
+    id: msg._id,
+    role: msg.role === 'ai' ? 'assistant' : msg.role,
+    parts: [{ type: 'text' as const, text: msg.content }],
+  }));
+}
+
 export default function ChatInterface({ interviewId, initialMessages = [], onComplete }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status } = useChat({
-    messages: initialMessages,
+  const saveUserMessage = useMutation(api.messages.create);
+  const hasTriggeredFirstQuestion = useRef(false);
+  
+  const { messages, status, sendMessage, setMessages } = useChat({
+    transport: new DefaultChatTransport({
+      api: '/api/interview/generate',
+      body: { interviewId },
+    }),
+    messages: transformToUIMessages(initialMessages),
   });
 
+  useEffect(() => {
+    const convexUIMessages = transformToUIMessages(initialMessages);
+    
+    if (JSON.stringify(convexUIMessages) === JSON.stringify(messages)) return;
+    
+    const currentMessageIds = new Set(messages.map(m => m.id));
+    const hasNewMessagesFromConvex = convexUIMessages.some(msg => !currentMessageIds.has(msg.id));
+    const convexHasMoreMessages = convexUIMessages.length > messages.length;
+    
+    if (hasNewMessagesFromConvex && convexHasMoreMessages) {
+      setMessages(convexUIMessages);
+    }
+  }, [initialMessages, messages, setMessages]);
+
   const scrollRef = useRef<HTMLDivElement>(null);
-  const isLoading = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -30,45 +62,42 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
     }
   }, [messages]);
 
+  useEffect(() => {
+    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status !== 'submitted' && status !== 'streaming') {
+      hasTriggeredFirstQuestion.current = true;
+      sendMessage({ text: 'START_INTERVIEW' });
+    }
+  }, [messages.length, sendMessage, status]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
-    
+    if (!input.trim() || status === 'submitted' || status === 'streaming') return;
+
     const userMessage = input;
     setInput("");
-    
-    await fetch("/api/interview/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: [...messages, { role: "user", content: userMessage }],
-        interviewId,
-      }),
-    }).then(async (res) => {
-      const reader = res.body?.getReader();
-      if (!reader) return;
-      
-      const decoder = new TextDecoder();
-      let aiResponse = "";
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        aiResponse += decoder.decode(value);
-      }
-      
-      sendMessage({ role: "user", content: userMessage });
+
+    await sendMessage({ text: userMessage });
+
+    await saveUserMessage({
+      interviewId: interviewId as Id<"interviews">,
+      role: "user",
+      content: userMessage,
     });
   };
+
+  const isLoading = status === 'submitted' || status === 'streaming';
 
   return (
     <Card className="flex flex-col h-[600px] w-full max-w-4xl mx-auto">
       <CardContent className="flex-1 p-0 overflow-hidden relative">
         <ScrollArea className="h-full p-4" ref={scrollRef}>
           <div className="space-y-4 pb-4">
-            {messages.map((m, idx) => (
+            {messages.filter((m: any) => {
+              const text = m.parts?.[0]?.text || '';
+              return text !== 'START_INTERVIEW';
+            }).map((m: any, idx: number) => (
               <div
-                key={idx}
+                key={m.id || idx}
                 className={cn(
                   "flex w-full",
                   m.role === "user" ? "justify-end" : "justify-start"
@@ -77,8 +106,8 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
                 <div
                   className={cn(
                     "flex max-w-[80%] border-4 border-black p-4 shadow-[4px_4px_0_0_#000]",
-                    m.role === "user" 
-                      ? "bg-primary text-primary-foreground ml-12" 
+                    m.role === "user"
+                      ? "bg-primary text-primary-foreground ml-12"
                       : "bg-white mr-12"
                   )}
                 >
@@ -90,12 +119,14 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
                     )}
                   </div>
                   <div className="font-mono text-sm whitespace-pre-wrap leading-relaxed">
-                    {m.parts?.[0]?.type === 'text' ? m.parts[0].text : ''}
+                    {m.parts?.map((part: any, i: number) => 
+                      part.type === 'text' ? <span key={i}>{part.text}</span> : null
+                    )}
                   </div>
                 </div>
               </div>
             ))}
-            {isLoading && messages[messages.length - 1]?.role === "user" && (
+            {isLoading && (
               <div className="flex w-full justify-start">
                 <div className="flex max-w-[80%] border-4 border-black p-4 bg-white shadow-[4px_4px_0_0_#000]">
                   <div className="mr-3 mt-1 flex-shrink-0">
