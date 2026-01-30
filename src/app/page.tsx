@@ -1,19 +1,18 @@
 "use client";
 
-import { useMutation } from "convex/react";
+import { useMutation, useAction } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useRouter } from "next/navigation";
 import ResumeUpload from "@/components/resume/ResumeUpload";
-import ResumePreview from "@/components/resume/ResumePreview";
+import ResumePreviewStructured, { StructuredResumeData } from "@/components/resume/ResumePreviewStructured";
 import { useState } from "react";
-import { useAction } from "convex/react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 
 export default function LandingPage() {
   const [step, setStep] = useState<"upload" | "preview">("upload");
   const [parsedText, setParsedText] = useState<string>("");
+  const [structuredData, setStructuredData] = useState<StructuredResumeData | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -21,6 +20,7 @@ export default function LandingPage() {
   const createResume = useMutation(api.resumes.create);
   const updateParsedData = useMutation(api.resumes.updateParsedData);
   const createInterview = useMutation(api.interviews.create);
+  const structureResume = useAction(api.actions.parseResume.structureResume);
   
   const router = useRouter();
 
@@ -53,6 +53,9 @@ export default function LandingPage() {
         
         const { text } = await parseResponse.json();
         setParsedText(text);
+
+        const structured = await structureResume({ extractedText: text });
+        setStructuredData(structured);
       }
       
       setStep("preview");
@@ -65,12 +68,17 @@ export default function LandingPage() {
     }
   };
 
-  const handleConfirm = async (text: string) => {
+  const handleConfirm = async (data: StructuredResumeData) => {
     if (!resumeId) return;
     
     await updateParsedData({ 
-        id: resumeId as any, 
-        text 
+      id: resumeId as any,
+      extractedText: parsedText,
+      personalInfo: data.personalInfo,
+      skills: data.skills,
+      experience: data.experience,
+      education: data.education,
+      projects: data.projects,
     });
     
     const interviewId = await createInterview({ resumeId: resumeId as any });
@@ -110,13 +118,13 @@ export default function LandingPage() {
             <div className="mt-12">
               {step === "upload" ? (
                 <ResumeUpload onFileSelect={handleUpload} isUploading={isProcessing} />
-              ) : (
-                <ResumePreview 
-                  parsedText={parsedText} 
+              ) : structuredData ? (
+                <ResumePreviewStructured 
+                  data={structuredData} 
                   onConfirm={handleConfirm}
                   onRetake={() => setStep("upload")} 
                 />
-              )}
+              ) : null}
             </div>
           </SignedIn>
 
