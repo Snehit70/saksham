@@ -4,7 +4,7 @@ import { ConvexReactClient, Authenticated, Unauthenticated, AuthLoading, useMuta
 import { ReactNode, useEffect, useRef } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
-import { api } from "../../convex/_generated/api";
+import { api } from "@convex/_generated/api";
 
 const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 

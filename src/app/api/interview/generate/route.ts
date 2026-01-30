@@ -1,8 +1,8 @@
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
-import { api } from "../../../../../convex/_generated/api";
-import { Id } from "../../../../../convex/_generated/dataModel";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
 import { generateQuestionPrompt, InterviewContext } from "@/lib/prompts";
 import { auth } from "@clerk/nextjs/server";
 
