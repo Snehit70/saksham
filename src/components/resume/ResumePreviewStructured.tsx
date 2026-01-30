@@ -44,6 +44,7 @@ export default function ResumePreviewStructured({
   const [editBuffer, setEditBuffer] = useState<string>("");
   const [editingPersonalInfo, setEditingPersonalInfo] = useState<PersonalInfo | null>(null);
   const [editingProjects, setEditingProjects] = useState<Project[]>([]);
+  const [validationError, setValidationError] = useState<string>("");
 
   const hasAnyData =
     localData.personalInfo ||
@@ -111,16 +112,17 @@ export default function ResumePreviewStructured({
     if (!editingPersonalInfo) return;
 
     if (!editingPersonalInfo.name || !editingPersonalInfo.email || !editingPersonalInfo.phone) {
-      alert("Name, Email, and Phone are required");
+      setValidationError("Name, Email, and Phone are required");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(editingPersonalInfo.email)) {
-      alert("Invalid email format");
+      setValidationError("Invalid email format");
       return;
     }
 
+    setValidationError("");
     setLocalData({ ...localData, personalInfo: editingPersonalInfo });
     setEditingSection(null);
     setEditingPersonalInfo(null);
@@ -146,10 +148,11 @@ export default function ResumePreviewStructured({
   const saveProjects = () => {
     const invalid = editingProjects.some(p => !p.name || !p.description);
     if (invalid) {
-      alert("Each project must have a name and description");
+      setValidationError("Each project must have a name and description");
       return;
     }
 
+    setValidationError("");
     const validProjects = editingProjects.filter(p => p.name && p.description);
     setLocalData({ ...localData, projects: validProjects.length > 0 ? validProjects : undefined });
     setEditingSection(null);
@@ -159,6 +162,7 @@ export default function ResumePreviewStructured({
   const cancelEdit = () => {
     setEditingSection(null);
     setEditBuffer("");
+    setValidationError("");
   };
 
   return (
@@ -198,6 +202,13 @@ export default function ResumePreviewStructured({
               </div>
               {editingSection === "personalInfo" && editingPersonalInfo ? (
                 <div className="space-y-4">
+                  {validationError && (
+                    <div className="border-4 border-destructive bg-destructive/10 p-4 rounded-none shadow-[4px_4px_0_0_#000]">
+                      <p className="font-bold text-destructive uppercase tracking-wide text-sm">
+                        {validationError}
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <label className="block font-bold text-sm mb-2 text-black">
                       Name <span className="text-destructive">*</span>
@@ -514,6 +525,13 @@ export default function ResumePreviewStructured({
               </div>
               {editingSection === "projects" && editingProjects ? (
                 <div className="space-y-6">
+                  {validationError && (
+                    <div className="border-4 border-destructive bg-destructive/10 p-4 rounded-none shadow-[4px_4px_0_0_#000]">
+                      <p className="font-bold text-destructive uppercase tracking-wide text-sm">
+                        {validationError}
+                      </p>
+                    </div>
+                  )}
                   {editingProjects.map((project, idx) => (
                     <div key={idx} className="border-4 border-black p-4 space-y-3 bg-white rounded-none">
                       <div className="flex justify-between items-center">
