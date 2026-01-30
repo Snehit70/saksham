@@ -54,8 +54,19 @@ export default function LandingPage() {
         const { text } = await parseResponse.json();
         setParsedText(text);
 
-        const structured = await structureResume({ extractedText: text });
-        setStructuredData(structured);
+        try {
+          const structured = await structureResume({ extractedText: text });
+          setStructuredData(structured);
+        } catch (structureError) {
+          console.error("AI structuring failed:", structureError);
+          setStructuredData({
+            personalInfo: undefined,
+            education: [],
+            experience: [],
+            skills: [],
+            projects: undefined,
+          });
+        }
       }
       
       setStep("preview");
