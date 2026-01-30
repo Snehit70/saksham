@@ -32,13 +32,24 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
   const saveUserMessage = useMutation(api.messages.create);
   const hasTriggeredFirstQuestion = useRef(false);
   
-  const { messages, status, sendMessage } = useChat({
+  const { messages, status, sendMessage, setMessages } = useChat({
     transport: new DefaultChatTransport({
       api: '/api/interview/generate',
       body: { interviewId },
     }),
     messages: transformToUIMessages(initialMessages),
   });
+
+  useEffect(() => {
+    const convexUIMessages = transformToUIMessages(initialMessages);
+    const currentMessageIds = new Set(messages.map(m => m.id));
+    const hasNewMessagesFromConvex = convexUIMessages.some(msg => !currentMessageIds.has(msg.id));
+    const convexHasMoreMessages = convexUIMessages.length > messages.length;
+    
+    if (hasNewMessagesFromConvex && convexHasMoreMessages) {
+      setMessages(convexUIMessages);
+    }
+  }, [initialMessages, messages, setMessages]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
