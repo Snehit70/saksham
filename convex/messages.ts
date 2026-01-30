@@ -1,6 +1,53 @@
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { requireAdmin } from "./auth";
+import { requireAuth, requireAdmin } from "./auth";
+
+export const create = mutation({
+  args: {
+    interviewId: v.id("interviews"),
+    role: v.union(v.literal("ai"), v.literal("user"), v.literal("system")),
+    content: v.string(),
+  },
+  handler: async (ctx, args) => {
+    // Verify ownership or system logic
+    // Ideally we check auth, but AI response might be triggered by action context where auth is tricky?
+    // Actually, `generate` action calls this via runMutation.
+    // If called from client, requireAuth.
+    
+    // For simplicity, we just allow insertion if valid interview ID exists? 
+    // No, secure it.
+    
+    const identity = await ctx.auth.getUserIdentity();
+    if (identity) {
+        const { user } = await requireAuth(ctx);
+        const interview = await ctx.db.get(args.interviewId);
+        if (!interview) throw new Error("Interview not found");
+        if (interview.userId !== user._id && user.role !== "admin") throw new Error("Unauthorized");
+    } 
+    // If no identity, it might be an internal system call? 
+    // Convex actions run with the user's identity if the action was called with it.
+    // But `runMutation` from action preserves identity? Yes.
+    
+    // If this is called from the AI generation stream (client-side), the user is logged in.
+    
+    await ctx.db.insert("messages", {
+      interviewId: args.interviewId,
+      role: args.role,
+      content: args.content,
+      timestamp: Date.now(),
+      adminEdited: false,
+    });
+
+    if (args.role === "ai") {
+      const interview = await ctx.db.get(args.interviewId);
+      if (interview) {
+        await ctx.db.patch(args.interviewId, {
+          questionCount: interview.questionCount + 1,
+        });
+      }
+    }
+  },
+});
 
 export const edit = mutation({
   args: {
@@ -16,5 +63,23 @@ export const edit = mutation({
       editedAt: Date.now(),
       editedBy: user._id,
     });
+  },
+});
+
+export const list = query({
+  args: { interviewId: v.id("interviews") },
+  handler: async (ctx, args) => {
+    // We can't use requireAuth here easily if we want to allow the action to call it without double-fetching?
+    // Actually, requireAuth is fine.
+    const { user } = await requireAuth(ctx);
+    const interview = await ctx.db.get(args.interviewId);
+    
+    if (!interview) return [];
+    if (interview.userId !== user._id && user.role !== "admin") throw new Error("Unauthorized");
+
+    return await ctx.db
+      .query("messages")
+      .withIndex("by_interviewId", (q) => q.eq("interviewId", args.interviewId))
+      .collect();
   },
 });

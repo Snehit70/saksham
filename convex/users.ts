@@ -21,7 +21,7 @@ export const syncUser = mutation({
       clerkId: args.clerkId,
       email: args.email,
       name: args.name,
-      role: "user", // Default role
+      role: "user",
       createdAt: Date.now(),
     });
   },

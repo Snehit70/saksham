@@ -452,6 +452,14 @@ if (questionCount >= settings.totalQuestions) {
 }
 ```
 
+## Running the Project
+
+- **Development Server**: Always run on port 3005 to avoid conflicts.
+  ```bash
+  bun run dev
+  ```
+  (Configured in package.json to use --port 3005)
+
 ## File Structure
 
 ```
