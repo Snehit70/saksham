@@ -42,6 +42,9 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
 
   useEffect(() => {
     const convexUIMessages = transformToUIMessages(initialMessages);
+    
+    if (JSON.stringify(convexUIMessages) === JSON.stringify(messages)) return;
+    
     const currentMessageIds = new Set(messages.map(m => m.id));
     const hasNewMessagesFromConvex = convexUIMessages.some(msg => !currentMessageIds.has(msg.id));
     const convexHasMoreMessages = convexUIMessages.length > messages.length;
@@ -73,13 +76,13 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
     const userMessage = input;
     setInput("");
 
+    await sendMessage({ text: userMessage });
+
     await saveUserMessage({
       interviewId: interviewId as Id<"interviews">,
       role: "user",
       content: userMessage,
     });
-
-    await sendMessage({ text: userMessage });
   };
 
   const isLoading = status === 'submitted' || status === 'streaming';
