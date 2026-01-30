@@ -58,7 +58,7 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
       <div
         {...getRootProps()}
         className={cn(
-          "relative border-4 border-black p-10 text-center transition-all bg-background shadow-[8px_8px_0_0_#000]",
+          "relative border-4 border-black p-10 text-center transition-all bg-white shadow-[8px_8px_0_0_#000]",
           isDragActive && "bg-accent border-dashed translate-x-1 translate-y-1 shadow-none",
           error && "border-destructive",
           (isUploading || file) && "opacity-80 cursor-default",
