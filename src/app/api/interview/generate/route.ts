@@ -6,7 +6,7 @@ import { Id } from "@convex/_generated/dataModel";
 import { generateQuestionPrompt, InterviewContext } from "@/lib/prompts";
 import { auth } from "@clerk/nextjs/server";
 
-const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+export const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function POST(req: Request) {
   const authResult = await auth();
