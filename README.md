@@ -7,7 +7,7 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
 - **Framework**: Next.js 14 (App Router)
 - **Backend**: Convex (Real-time DB, Serverless Functions)
 - **Auth**: Clerk
-- **AI**: Vercel AI SDK + OpenAI
+- **AI**: Vercel AI SDK + Google Gemini 2.5 Flash
 - **Styling**: Tailwind CSS + shadcn/ui (Neo-Brutalist Design)
 - **Testing**: Vitest + React Testing Library
 
@@ -22,7 +22,7 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
    Copy `.env.local.example` to `.env.local` and fill in keys:
    - Convex: Run `npx convex dev` to auto-configure
    - Clerk: Create app in Clerk Dashboard
-   - OpenAI: Get API Key
+   - Google Gemini: Get API Key from [Google AI Studio](https://aistudio.google.com/app/apikey)
 
 3. **Run Development Server**
    ```bash
@@ -51,7 +51,8 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
 
 ## Features
 
-- **Resume Upload**: Drag & drop PDF parsing.
-- **AI Interview**: 3 rounds (Intro, Technical, Behavioral).
+- **Resume Upload**: Drag & drop PDF parsing with AI-powered text extraction.
+- **Structured Resume Preview**: AI automatically structures resume into sections (Personal Info, Education, Experience, Skills, Projects) with individual edit capabilities.
+- **AI Interview**: 3 rounds (Intro, Technical, Behavioral) with dynamic question generation.
 - **Admin Monitor**: Real-time view, stop/resume, force complete.
 - **Feedback**: AI-generated summary, strengths, improvements (Admin review queue).

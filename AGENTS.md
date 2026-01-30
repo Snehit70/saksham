@@ -238,20 +238,50 @@ Before committing any UI:
 
 ### Data Handling
 
-**PDF Processing**:
+**PDF Processing & Resume Structuring**:
 ```
 1. User uploads PDF
 2. Store in Convex storage (temporary)
 3. Extract text with unpdf
-4. AI structures data
-5. User confirms/edits
-6. Save to DB
-7. Fetch interview settings (default or admin-selected)
-8. Create interview with settings snapshot
-9. DELETE PDF from storage ← CRITICAL
+4. AI structures data (Gemini 2.5 Flash via structureResume action)
+5. User views structured preview with edit capabilities
+6. User confirms/edits sections individually
+7. Save structured data to DB
+8. Fetch interview settings (default or admin-selected)
+9. Create interview with settings snapshot
+10. DELETE PDF from storage ← CRITICAL
 ```
 
-**Why delete**: Privacy, storage costs, no need to keep binary after extraction.
+**AI Structuring** (`convex/actions/parseResume.ts`):
+```typescript
+export const structureResume = action({
+  args: { extractedText: v.string() },
+  handler: async (ctx, args) => {
+    // Returns structured data:
+    // - personalInfo: { name, email, phone, location?, linkedin?, github? }
+    // - education: string[]
+    // - experience: string[]
+    // - skills: string[]
+    // - projects: [{ name, description, technologies? }]
+    
+    // Handles edge cases:
+    // - Short text (< 100 chars) → Returns empty structure
+    // - AI failure → Returns empty structure (graceful degradation)
+  }
+});
+```
+
+**Resume Preview Component** (`src/components/resume/ResumePreviewStructured.tsx`):
+- **Display Mode**: Shows structured sections with neo-brutalist styling
+- **Edit Mode**: Per-section editing with user-friendly forms
+  - Personal Info: Individual labeled input fields (not JSON)
+  - Education/Experience: Line-separated textarea
+  - Skills: Comma-separated textarea
+  - Projects: Dynamic form with add/remove cards (not JSON)
+- **Validation**: Required fields, email format, inline error messages
+- **State Management**: Separate state for each editing section
+
+**Why delete PDF**: Privacy, storage costs, no need to keep binary after extraction.
 
 **Scan Detection**:
 ```typescript

@@ -31,7 +31,23 @@ export const create = mutation({
 export const updateParsedData = mutation({
   args: { 
     id: v.id("resumes"),
-    text: v.string() 
+    extractedText: v.string(),
+    personalInfo: v.optional(v.object({
+      name: v.string(),
+      email: v.string(),
+      phone: v.string(),
+      location: v.optional(v.string()),
+      linkedin: v.optional(v.string()),
+      github: v.optional(v.string()),
+    })),
+    skills: v.array(v.string()),
+    experience: v.array(v.string()),
+    education: v.array(v.string()),
+    projects: v.optional(v.array(v.object({
+      name: v.string(),
+      description: v.string(),
+      technologies: v.optional(v.array(v.string())),
+    }))),
   },
   handler: async (ctx, args) => {
     const { user } = await requireAuth(ctx);
@@ -40,7 +56,12 @@ export const updateParsedData = mutation({
     if (!resume || resume.userId !== user._id) throw new Error("Unauthorized");
     
     await ctx.db.patch(args.id, {
-      extractedText: args.text,
+      extractedText: args.extractedText,
+      personalInfo: args.personalInfo,
+      skills: args.skills,
+      experience: args.experience,
+      education: args.education,
+      projects: args.projects,
       confirmed: true,
     });
     
