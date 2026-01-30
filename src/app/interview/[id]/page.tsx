@@ -17,7 +17,7 @@ export default function InterviewPage() {
   if (!interview || !settings) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="animate-spin h-12 w-12 border-4 border-black border-t-transparent rounded-full" />
+        <div className="animate-spin h-12 w-12 border-4 border-black border-t-transparent" />
       </div>
     );
   }
