@@ -51,7 +51,8 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
 
 ## Features
 
-- **Resume Upload**: Drag & drop PDF parsing.
-- **AI Interview**: 3 rounds (Intro, Technical, Behavioral).
+- **Resume Upload**: Drag & drop PDF parsing with AI-powered text extraction.
+- **Structured Resume Preview**: AI automatically structures resume into sections (Personal Info, Education, Experience, Skills, Projects) with individual edit capabilities.
+- **AI Interview**: 3 rounds (Intro, Technical, Behavioral) with dynamic question generation.
 - **Admin Monitor**: Real-time view, stop/resume, force complete.
 - **Feedback**: AI-generated summary, strengths, improvements (Admin review queue).
