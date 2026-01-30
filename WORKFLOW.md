@@ -120,14 +120,14 @@ Phase 6: Polish & Deploy (Tasks 15-16)
 - [ ] **Commit**: `feat(resume): create drag-drop upload component with validation`
 
 #### ☐ Task 6: Resume Parsing + Preview
-- [ ] Install pdf-parse
+- [ ] Install unpdf
 - [ ] Create Convex action `parseResume`
 - [ ] Extract text → AI structure → return data
 - [ ] Create preview UI: show text + structured data
 - [ ] Allow editing before confirmation
 - [ ] "Confirm & Continue" and "Re-upload" buttons
 - [ ] Delete PDF after confirmation
-- [ ] **Verify**: pdf-parse extracts text
+- [ ] **Verify**: unpdf extracts text (serverless-compatible)
 - [ ] **Verify**: Preview UI shows data
 - [ ] **Verify**: User can edit before confirming
 - [ ] **Verify**: PDF deleted after confirmation

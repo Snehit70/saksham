@@ -10,7 +10,7 @@ const isProtectedRoute = createRouteMatcher([
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) (await auth()).protect();
+  if (isProtectedRoute(req)) await auth.protect();
   
   // We can add specific admin checks here if needed, 
   // but Convex functions also enforce role checks.

@@ -177,7 +177,7 @@ function getNextCategory(
 ```
 1. User uploads PDF
 2. File stored in Convex storage
-3. pdf-parse extracts text
+3. unpdf extracts text (serverless-compatible, zero native deps)
 4. AI structures data (skills, experience, education)
 5. User reviews/edits parsed data
 6. User confirms → resume record created

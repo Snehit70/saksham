@@ -1,8 +1,8 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
-import { api } from "../../../../../convex/_generated/api";
-import { Id } from "../../../../../convex/_generated/dataModel";
+import { api } from "@convex/_generated/api";
+import { Id } from "@convex/_generated/dataModel";
 import { generateQuestionPrompt, InterviewContext } from "@/lib/prompts";
 import { auth } from "@clerk/nextjs/server";
 
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   const systemPrompt = generateQuestionPrompt(context);
 
   const result = await streamText({
-    model: openai("gpt-4-turbo"),
+    model: google("gemini-2.5-flash"),
     messages: [
       { role: "system", content: systemPrompt },
       ...messages,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "@convex/_generated/api";
 import { useRouter } from "next/navigation";
 import ResumeUpload from "@/components/resume/ResumeUpload";
 import ResumePreview from "@/components/resume/ResumePreview";
@@ -18,7 +18,6 @@ export default function LandingPage() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const generateUploadUrl = useMutation(api.resumes.generateUploadUrl);
-  const extractText = useAction(api.actions.parseResume.extractText);
   const createResume = useMutation(api.resumes.create);
   const updateParsedData = useMutation(api.resumes.updateParsedData);
   const createInterview = useMutation(api.interviews.create);
@@ -41,7 +40,18 @@ export default function LandingPage() {
       setResumeId(resumeId);
 
       if (url) {
-        const { text } = await extractText({ fileUrl: url });
+        const parseResponse = await fetch("/api/parse-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fileUrl: url }),
+        });
+        
+        if (!parseResponse.ok) {
+          const errorData = await parseResponse.json();
+          throw new Error(errorData.error || "Failed to parse PDF");
+        }
+        
+        const { text } = await parseResponse.json();
         setParsedText(text);
       }
       

@@ -4,7 +4,7 @@ import { action } from "../_generated/server";
 import { v } from "convex/values";
 import { api } from "../_generated/api";
 import { generateObject } from "ai";
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { generateFeedbackPrompt, InterviewContext } from "../../src/lib/prompts";
 
@@ -42,7 +42,7 @@ export const generateAnalysis = action({
     const prompt = generateFeedbackPrompt(context);
 
     const { object } = await generateObject({
-      model: openai("gpt-4-turbo"),
+      model: google("gemini-2.5-flash"),
       schema: z.object({
         score: z.number().min(1).max(10),
         summary: z.string(),
