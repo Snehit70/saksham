@@ -1,7 +1,7 @@
 export default {
   providers: [
     {
-      domain: "https://genuine-polecat-88.clerk.accounts.dev",
+      domain: process.env.NEXT_PUBLIC_CLERK_JWT_ISSUER_DOMAIN!,
       applicationID: "convex",
     },
   ],
