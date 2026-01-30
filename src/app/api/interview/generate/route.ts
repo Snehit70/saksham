@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const { messages, interviewId } = await req.json();
 
   const filteredMessages = messages.filter(
-    (m: any) => m.content !== 'START_INTERVIEW'
+    (m: any) => m.role === 'user' || m.role === 'assistant'
   );
 
   const interview = await convex.query(api.interviews.get, { id: interviewId as Id<"interviews"> });
