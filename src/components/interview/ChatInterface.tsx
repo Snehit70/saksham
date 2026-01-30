@@ -63,7 +63,7 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
   }, [messages]);
 
   useEffect(() => {
-    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status === 'idle') {
+    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status !== 'submitted' && status !== 'streaming') {
       hasTriggeredFirstQuestion.current = true;
       sendMessage({ text: 'START_INTERVIEW' });
     }
