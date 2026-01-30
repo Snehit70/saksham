@@ -1,0 +1,69 @@
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+import { requireAuth } from "./auth";
+
+export const generateUploadUrl = mutation(async (ctx) => {
+  await requireAuth(ctx);
+  return await ctx.storage.generateUploadUrl();
+});
+
+export const create = mutation({
+  args: { storageId: v.string() },
+  handler: async (ctx, args) => {
+    const { user } = await requireAuth(ctx);
+    
+    const resumeId = await ctx.db.insert("resumes", {
+      userId: user._id,
+      storageId: args.storageId,
+      extractedText: "",
+      skills: [],
+      experience: [],
+      education: [],
+      confirmed: false,
+      parsedAt: Date.now(),
+    });
+    
+    const url = await ctx.storage.getUrl(args.storageId);
+    return { resumeId, url };
+  },
+});
+
+export const updateParsedData = mutation({
+  args: { 
+    id: v.id("resumes"),
+    text: v.string() 
+  },
+  handler: async (ctx, args) => {
+    const { user } = await requireAuth(ctx);
+    const resume = await ctx.db.get(args.id);
+    
+    if (!resume || resume.userId !== user._id) throw new Error("Unauthorized");
+    
+    await ctx.db.patch(args.id, {
+      extractedText: args.text,
+      confirmed: true,
+    });
+    
+    await ctx.storage.delete(resume.storageId);
+  },
+});
+
+export const get = query({
+  args: { id: v.id("resumes") },
+  handler: async (ctx, args) => {
+    const { user } = await requireAuth(ctx);
+    const resume = await ctx.db.get(args.id);
+
+    if (!resume) return null;
+    if (resume.userId !== user._id && user.role !== "admin") throw new Error("Unauthorized");
+
+    return resume;
+  },
+});
+
+export const getFileUrl = query({
+  args: { storageId: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.storage.getUrl(args.storageId);
+  },
+});
