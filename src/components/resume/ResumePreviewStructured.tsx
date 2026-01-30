@@ -52,6 +52,11 @@ export default function ResumePreviewStructured({
   const startEditing = (section: string) => {
     setEditingSection(section);
     switch (section) {
+      case "personalInfo":
+        if (localData.personalInfo) {
+          setEditBuffer(JSON.stringify(localData.personalInfo, null, 2));
+        }
+        break;
       case "education":
         setEditBuffer(localData.education.join("\n"));
         break;
@@ -61,6 +66,11 @@ export default function ResumePreviewStructured({
       case "skills":
         setEditBuffer(localData.skills.join(", "));
         break;
+      case "projects":
+        if (localData.projects) {
+          setEditBuffer(JSON.stringify(localData.projects, null, 2));
+        }
+        break;
     }
   };
 
@@ -68,6 +78,15 @@ export default function ResumePreviewStructured({
     if (!editingSection) return;
 
     switch (editingSection) {
+      case "personalInfo":
+        try {
+          const parsed = JSON.parse(editBuffer);
+          setLocalData({ ...localData, personalInfo: parsed });
+        } catch (error) {
+          alert("Invalid JSON format for Personal Info");
+          return;
+        }
+        break;
       case "education":
         setLocalData({
           ...localData,
@@ -85,6 +104,15 @@ export default function ResumePreviewStructured({
           ...localData,
           skills: editBuffer.split(",").map((s) => s.trim()).filter(Boolean),
         });
+        break;
+      case "projects":
+        try {
+          const parsed = JSON.parse(editBuffer);
+          setLocalData({ ...localData, projects: parsed });
+        } catch (error) {
+          alert("Invalid JSON format for Projects");
+          return;
+        }
         break;
     }
     setEditingSection(null);
@@ -120,41 +148,71 @@ export default function ResumePreviewStructured({
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
                   Personal Info
                 </h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingSection("personalInfo")}
-                  className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="space-y-2 font-mono text-sm">
-                <p className="text-black">
-                  <span className="font-bold">Name:</span> {localData.personalInfo.name}
-                </p>
-                <p className="text-black">
-                  <span className="font-bold">Email:</span> {localData.personalInfo.email}
-                </p>
-                <p className="text-black">
-                  <span className="font-bold">Phone:</span> {localData.personalInfo.phone}
-                </p>
-                {localData.personalInfo.location && (
-                  <p className="text-black">
-                    <span className="font-bold">Location:</span> {localData.personalInfo.location}
-                  </p>
-                )}
-                {localData.personalInfo.linkedin && (
-                  <p className="text-black">
-                    <span className="font-bold">LinkedIn:</span> {localData.personalInfo.linkedin}
-                  </p>
-                )}
-                {localData.personalInfo.github && (
-                  <p className="text-black">
-                    <span className="font-bold">GitHub:</span> {localData.personalInfo.github}
-                  </p>
+                {editingSection !== "personalInfo" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEditing("personalInfo")}
+                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
                 )}
               </div>
+              {editingSection === "personalInfo" ? (
+                <div className="space-y-3">
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full h-48 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                    placeholder="JSON format: { name, email, phone, location?, linkedin?, github? }"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={saveEdit}
+                      size="sm"
+                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      onClick={cancelEdit}
+                      size="sm"
+                      variant="outline"
+                      className="border-2 border-black rounded-none"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2 font-mono text-sm">
+                  <p className="text-black">
+                    <span className="font-bold">Name:</span> {localData.personalInfo.name}
+                  </p>
+                  <p className="text-black">
+                    <span className="font-bold">Email:</span> {localData.personalInfo.email}
+                  </p>
+                  <p className="text-black">
+                    <span className="font-bold">Phone:</span> {localData.personalInfo.phone}
+                  </p>
+                  {localData.personalInfo.location && (
+                    <p className="text-black">
+                      <span className="font-bold">Location:</span> {localData.personalInfo.location}
+                    </p>
+                  )}
+                  {localData.personalInfo.linkedin && (
+                    <p className="text-black">
+                      <span className="font-bold">LinkedIn:</span> {localData.personalInfo.linkedin}
+                    </p>
+                  )}
+                  {localData.personalInfo.github && (
+                    <p className="text-black">
+                      <span className="font-bold">GitHub:</span> {localData.personalInfo.github}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -343,28 +401,58 @@ export default function ResumePreviewStructured({
                 <h3 className="text-lg font-black uppercase tracking-wide text-black">
                   Projects
                 </h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingSection("projects")}
-                  className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
+                {editingSection !== "projects" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEditing("projects")}
+                    className="h-8 border-2 border-black rounded-none hover:bg-primary hover:text-black"
+                  >
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              <ul className="space-y-3 font-mono text-sm">
-                {localData.projects.map((project, idx) => (
-                  <li key={idx} className="text-black">
-                    <p className="font-bold">{project.name}</p>
-                    <p className="mt-1">{project.description}</p>
-                    {project.technologies && project.technologies.length > 0 && (
-                      <p className="mt-1 text-muted-foreground">
-                        Tech: {project.technologies.join(", ")}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {editingSection === "projects" ? (
+                <div className="space-y-3">
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full h-48 p-4 font-mono text-sm border-4 border-black bg-background resize-none focus:outline-none focus:border-primary rounded-none"
+                    placeholder="JSON format: [{ name, description, technologies? }]"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={saveEdit}
+                      size="sm"
+                      className="border-2 border-black rounded-none bg-primary text-black hover:bg-primary/80"
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      onClick={cancelEdit}
+                      size="sm"
+                      variant="outline"
+                      className="border-2 border-black rounded-none"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <ul className="space-y-3 font-mono text-sm">
+                  {localData.projects.map((project, idx) => (
+                    <li key={idx} className="text-black">
+                      <p className="font-bold">{project.name}</p>
+                      <p className="mt-1">{project.description}</p>
+                      {project.technologies && project.technologies.length > 0 && (
+                        <p className="mt-1 text-muted-foreground">
+                          Tech: {project.technologies.join(", ")}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
