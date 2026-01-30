@@ -1,37 +1,48 @@
 import { google } from "@ai-sdk/google";
-import { streamText } from "ai";
-import { fetchMutation, fetchQuery } from "convex/nextjs";
+import { streamText, convertToModelMessages } from "ai";
+import { ConvexHttpClient } from "convex/browser";
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
 import { generateQuestionPrompt, InterviewContext } from "@/lib/prompts";
 import { auth } from "@clerk/nextjs/server";
 
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
 export async function POST(req: Request) {
-  const { userId } = await auth();
-  if (!userId) return new Response("Unauthorized", { status: 401 });
+  const authResult = await auth();
+  if (!authResult.userId) return new Response("Unauthorized", { status: 401 });
+
+  const token = await authResult.getToken({ template: "convex" });
+  if (token) {
+    convex.setAuth(token);
+  }
 
   const { messages, interviewId } = await req.json();
 
-  const interview = await fetchQuery(api.interviews.get, { id: interviewId as Id<"interviews"> });
+  const filteredMessages = messages.filter(
+    (m: any) => m.content !== 'START_INTERVIEW'
+  );
+
+  const interview = await convex.query(api.interviews.get, { id: interviewId as Id<"interviews"> });
   if (!interview) return new Response("Interview not found", { status: 404 });
 
-  const user = await fetchQuery(api.users.getUser, {});
+  const user = await convex.query(api.users.getUser, {});
   if (!user || interview.userId !== user._id) {
     return new Response("Forbidden", { status: 403 });
   }
 
-  const resume = await fetchQuery(api.resumes.get, { id: interview.resumeId });
+  const resume = await convex.query(api.resumes.get, { id: interview.resumeId });
   if (!resume) return new Response("Resume not found", { status: 404 });
 
-  const settings = await fetchQuery(api.interviewSettings.get, { id: interview.settingsId });
+  const settings = await convex.query(api.interviewSettings.get, { id: interview.settingsId });
   if (!settings) return new Response("Settings not found", { status: 404 });
 
   const previousQuestions = [];
-  for (let i = 0; i < messages.length - 1; i += 2) {
-    if (messages[i].role === 'assistant' && messages[i+1]?.role === 'user') {
+  for (let i = 0; i < filteredMessages.length - 1; i += 2) {
+    if (filteredMessages[i].role === 'assistant' && filteredMessages[i+1]?.role === 'user') {
       previousQuestions.push({
-        question: messages[i].content,
-        answer: messages[i+1].content,
+        question: filteredMessages[i].content,
+        answer: filteredMessages[i+1].content,
         category: "unknown",
       });
     }
@@ -46,14 +57,20 @@ export async function POST(req: Request) {
 
   const systemPrompt = generateQuestionPrompt(context);
 
+  const modelMessages = await convertToModelMessages(filteredMessages);
+  
+  const finalMessages = modelMessages.length === 0 
+    ? [{ role: "user" as const, content: "Please ask me the first interview question." }]
+    : modelMessages;
+
   const result = await streamText({
     model: google("gemini-2.5-flash"),
     messages: [
       { role: "system", content: systemPrompt },
-      ...messages,
+      ...finalMessages,
     ],
     onFinish: async ({ text }) => {
-      await fetchMutation(api.messages.create, {
+      await convex.mutation(api.messages.create, {
         interviewId: interviewId as Id<"interviews">,
         role: "ai",
         content: text,

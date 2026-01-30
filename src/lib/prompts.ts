@@ -34,7 +34,8 @@ export function generateQuestionPrompt(context: InterviewContext): string {
     .map((q, i) => `Q${i + 1} (${q.category}): ${q.question}\nA: ${q.answer}`)
     .join("\n\n");
 
-  return `
+  return `${SYSTEM_PROMPT}
+
 RESUME CONTEXT:
 ${resumeText.slice(0, 3000)}... (truncated)
 
