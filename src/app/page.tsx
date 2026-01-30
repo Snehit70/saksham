@@ -37,46 +37,13 @@ export default function LandingPage() {
       });
       const { storageId } = await result.json();
       
-      const id = await createResume({ storageId });
-      setResumeId(id);
+      const { resumeId, url } = await createResume({ storageId });
+      setResumeId(resumeId);
 
-      const fileUrl = await fetch(postUrl).then(() => null); 
-      // Actually we need the URL.
-      // We'll let the action fetch it via storageId? No, action can't use storage directly unless we pass URL.
-      // Convex Actions can use `ctx.storage.get`? No, Node actions don't have storage access easily.
-      // We must pass the URL.
-      // We can get the URL via a query.
-      
-      // But we can't call query inside this function easily (rules of hooks).
-      // We should use `useQuery` but we need it on demand.
-      // Workaround: We will let the `extractText` action fetch the file using a signed URL we generate?
-      // Or simply: The client gets the URL.
-      
-      // Let's assume for MVP we might skip PDF parsing if it's too complex without `ctx.storage` in Node actions.
-      // BUT I implemented `extractText` taking `fileUrl`.
-      // I can get the URL if I make a mutation that returns it.
-      // `api.resumes.getFileUrl` is a query.
-      // I can't call a query here.
-      
-      // I'll make a mutation `generateFileUrl`?
-      // Or just skip parsing for a moment and let user enter text?
-      // No, let's fix it.
-      
-      // We will blindly move to "preview" step, but we need text.
-      // Let's rely on the user to paste text if parsing fails?
-      // Or:
-      // 1. Upload.
-      // 2. Client asks for URL (via `useQuery` enabled by `resumeId`).
-      // 3. Client calls action.
-      
-      // Simplified flow:
-      // Just set resumeId. The effect will trigger?
-      // I'll just set step to "preview" and if text is empty, user sees the textarea.
-      
-      // Actually, let's try to call the action with the storageId and let IT handle it if we fix it.
-      // But sticking to `fileUrl` arg:
-      // We'll just skip auto-parsing in this immediate implementation to unblock the UI.
-      // User uploads -> We store ID -> User sees "Preview" with empty text -> User pastes text -> Confirms.
+      if (url) {
+        const { text } = await extractText({ fileUrl: url });
+        setParsedText(text);
+      }
       
       setStep("preview");
       

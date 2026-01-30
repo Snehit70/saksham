@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Check, Edit, RefreshCw, AlertTriangle } from "lucide-react";
@@ -15,6 +15,12 @@ interface ResumePreviewProps {
 export default function ResumePreview({ parsedText, onConfirm, onRetake }: ResumePreviewProps) {
   const [text, setText] = useState(parsedText);
   const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    if (parsedText) {
+      setText(parsedText);
+    }
+  }, [parsedText]);
 
   const isScan = text.length < 100;
 
