@@ -15,6 +15,7 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.18",
     "@ai-sdk/openai": "^3.0.23",
+    "@ai-sdk/openai-compatible": "^2.0.24",
     "@ai-sdk/react": "^3.0.64",
     "@clerk/nextjs": "^6.37.1",
     "@radix-ui/react-progress": "^1.1.8",
