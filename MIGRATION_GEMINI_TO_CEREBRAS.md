@@ -66,7 +66,28 @@ No changes needed - `@ai-sdk/openai` already installed ✅
 
 ---
 
-### File 2: `convex/actions/generateFeedback.ts`
+### File 2: `convex/actions/parseResume.ts`
+
+```diff
+- import { google } from "@ai-sdk/google";
++ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+  import { generateObject } from "ai";
++
++ const cerebras = createOpenAICompatible({
++   name: "cerebras",
++   baseURL: "https://api.cerebras.ai/v1",
++   apiKey: process.env.CEREBRAS_API_KEY,
++ });
+
+  const { object } = await generateObject({
+-   model: google("gemini-2.5-flash"),
++   model: cerebras("gpt-oss-120b"),
+    schema: resumeSchema,
+```
+
+---
+
+### File 3: `convex/actions/generateFeedback.ts`
 
 ```diff
 - import { google } from "@ai-sdk/google";
