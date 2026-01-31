@@ -22,7 +22,7 @@ export default function SettingsPage() {
   const createSettings = useMutation(api.interviewSettings.createCustom);
   
   useEffect(() => {
-    if (defaultSettings) {
+    if (defaultSettings !== undefined && defaultSettings !== null) {
       setIntro(defaultSettings.categoryDistribution.intro);
       setTechnical(defaultSettings.categoryDistribution.technical);
       setBehavioral(defaultSettings.categoryDistribution.behavioral);
