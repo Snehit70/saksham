@@ -1,12 +1,32 @@
-# Interview Prep Simulator - Agent Guidelines
+# Saksham - Agent Guidelines
 
 ## Project Context
 
+- **Name**: Saksham (meaning "capable" in Hindi)
+- **Tagline**: Empowering you to shine in every interview! / Har Interview Mein Kamyabi Ka Saathi
 - **Stack**: Next.js 14 (App Router) + Convex + Clerk + Vercel AI SDK + Tailwind + shadcn/ui
 - **AI Model**: Cerebras GPT-OSS-120B (`gpt-oss-120b` via `@ai-sdk/openai-compatible`)
 - **Design**: Neo-Brutalist (anti-AI-slop)
 - **Testing**: TDD with Vitest + React Testing Library
 - **Reference Project**: `/home/snehit/projects/viva/` (Convex patterns on migration branch)
+
+## Version Management
+
+This project follows Semantic Versioning (MAJOR.MINOR.PATCH).
+
+### When to Update Versions
+
+- **Patch (0.1.0 → 0.1.1)**: Bug fixes, typo corrections, minor tweaks, dependency updates
+- **Minor (0.1.0 → 0.2.0)**: New features, UI redesigns, significant improvements (backward compatible)
+- **Major (0.9.0 → 1.0.0)**: Breaking changes, major milestones, production-ready release
+
+### Process
+
+1. Complete your changes and commit them
+2. Update version in `package.json`
+3. Commit version bump: `chore: bump version to X.Y.Z`
+
+**Goal**: Reach version 1.0.0 when the app is production-ready.
 
 ## Key Patterns
 
