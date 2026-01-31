@@ -669,6 +669,65 @@ interview-prep/
 └── public/
 ```
 
+## Pull Request & Review Workflow
+
+### PR Creation Process
+
+1. **Push branch** to remote
+2. **Create PR** with comprehensive description including:
+   - Summary of changes
+   - Files modified
+   - Testing performed
+   - Breaking changes (if any)
+3. **Wait for automated reviews** to complete:
+   - Greptile Review (code analysis)
+   - CodeRabbit (AI review)
+   - Any CI/CD checks
+4. **Review feedback** from automated tools
+5. **Address issues** if found
+6. **NEVER merge while checks are running** - Wait for all checks to complete
+
+### Critical Rules
+
+❌ **NEVER**:
+- Merge PR while status checks show "IN_PROGRESS" or "PENDING"
+- Merge without reviewing automated feedback
+- Auto-merge without explicit user permission
+- Ignore review comments (even if they seem like false positives)
+
+✅ **ALWAYS**:
+- Wait for all checks to complete (pass or fail)
+- Review Greptile and CodeRabbit comments
+- Verify the feedback is valid before dismissing
+- Let the human make the final merge decision unless explicitly told to merge
+
+### Review Check Status
+
+Before merging, verify:
+```bash
+gh pr checks <PR_NUMBER>
+```
+
+All checks should show:
+- ✅ `pass` or `success` status
+- ❌ NOT `in_progress` or `pending`
+
+### False Positives
+
+If automated reviews flag false positives:
+1. **Document why it's a false positive** (show actual code vs. what tool claims)
+2. **Inform the user** before proceeding
+3. **Wait for user confirmation** to merge despite the warning
+
+### Example: Greptile False Positive
+
+```
+Greptile says: "Font variable missing double-dash"
+Actual code: variable: "--font-space-grotesk" ✅
+
+Action: Inform user this is a false positive, show evidence, wait for merge approval
+```
+
 ## Commit Messages
 
 Follow Conventional Commits:
