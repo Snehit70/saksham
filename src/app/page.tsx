@@ -99,7 +99,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col text-foreground">
       <header className="border-b-4 border-black p-6 flex justify-between items-center bg-white">
-        <h1 className="text-2xl font-bold uppercase tracking-tighter text-black">Interview Simulator</h1>
+        <h1 className="text-2xl font-bold uppercase tracking-tighter text-black">SAKSHAM</h1>
         <div className="flex gap-4">
           <SignedIn>
             <UserButton />
@@ -115,13 +115,19 @@ export default function LandingPage() {
       <main className="flex-1 container mx-auto p-8 flex flex-col items-center justify-center">
         <div className="max-w-3xl w-full text-center space-y-8">
           <div className="space-y-4">
-            <h2 className="text-6xl font-black uppercase leading-none text-black">
-              Master Your <span className="text-primary">Tech Interview</span>
+            <h2 className="text-8xl font-black uppercase leading-none text-black tracking-tighter">
+              SAKSHAM
             </h2>
-            <p className="text-xl font-mono text-black font-bold">
+            <p className="text-3xl font-bold text-primary uppercase tracking-tight">
+              Empowering you to shine in every interview!
+            </p>
+            <p className="text-2xl font-bold text-[#3300FF] tracking-tight">
+              हर Interview में कामयाबी का साथी
+            </p>
+            <p className="text-lg font-mono text-black font-bold mt-6">
               AI-driven mock interviews customized to your resume.
               <br />
-              Real-time feedback. Neo-brutalist efficiency.
+              Real-time feedback. Personalized coaching. Neo-brutalist efficiency.
             </p>
           </div>
 
