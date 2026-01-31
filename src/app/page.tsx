@@ -98,37 +98,48 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col text-foreground">
-      <header className="border-b-4 border-black p-6 flex justify-between items-center bg-white">
-        <h1 className="text-2xl font-bold uppercase tracking-tighter text-black">SAKSHAM</h1>
+      <header className="border-b-4 border-black p-6 flex justify-between items-center bg-background">
+        <h1 className="text-3xl font-black uppercase tracking-tighter text-black">SAKSHAM</h1>
         <div className="flex gap-4">
           <SignedIn>
             <UserButton />
           </SignedIn>
           <SignedOut>
             <SignInButton mode="modal">
-              <Button className="rounded-none border-2 border-black shadow-[4px_4px_0_0_#000]">Sign In</Button>
+              <Button className="rounded-none border-4 border-black shadow-[4px_4px_0_0_#000]">Sign In</Button>
             </SignInButton>
           </SignedOut>
         </div>
       </header>
 
       <main className="flex-1 container mx-auto p-8 flex flex-col items-center justify-center">
-        <div className="max-w-3xl w-full text-center space-y-8">
-          <div className="space-y-4">
-            <h2 className="text-8xl font-black uppercase leading-none text-black tracking-tighter">
+        <div className="max-w-4xl w-full text-center space-y-10">
+          <div className="space-y-6">
+            <h2 className="text-8xl md:text-9xl font-black uppercase leading-[0.85] text-black tracking-tighter">
               SAKSHAM
             </h2>
-            <p className="text-3xl font-bold text-primary uppercase tracking-tight">
-              Empowering you to shine in every interview!
-            </p>
-            <p className="text-2xl font-bold text-[#3300FF] tracking-tight">
-              Har Interview Mein Kamyabi Ka Saathi
-            </p>
-            <p className="text-lg font-mono text-black font-bold mt-6">
-              AI-driven mock interviews customized to your resume.
-              <br />
-              Real-time feedback. Personalized coaching. Neo-brutalist efficiency.
-            </p>
+            
+            <div className="flex flex-col items-center gap-4 mt-8">
+              <p className="text-2xl md:text-4xl font-bold text-primary uppercase tracking-tight">
+                Empowering you to shine in every interview!
+              </p>
+              
+              <p className="text-xl md:text-3xl font-bold bg-accent text-black px-6 py-2 border-4 border-black shadow-[4px_4px_0_0_#000] rotate-1 inline-block">
+                Har Interview Mein Kamyabi Ka Saathi
+              </p>
+            </div>
+
+            <div className="max-w-2xl mx-auto mt-12 p-6 border-l-8 border-black bg-white/50 text-left">
+              <p className="text-lg md:text-xl font-mono text-black font-bold leading-relaxed">
+                &gt; AI-driven mock interviews customized to your resume.
+                <br />
+                &gt; Real-time feedback.
+                <br />
+                &gt; Personalized coaching.
+                <br />
+                <span className="bg-primary text-black px-1">Neo-brutalist efficiency.</span>
+              </p>
+            </div>
           </div>
 
           <SignedIn>
@@ -146,10 +157,10 @@ export default function LandingPage() {
           </SignedIn>
 
           <SignedOut>
-            <div className="p-8 border-4 border-black bg-accent shadow-[8px_8px_0_0_#000]">
-              <p className="font-bold uppercase text-lg mb-4 text-black">Sign in to start practicing</p>
+            <div className="p-10 border-4 border-black bg-accent shadow-[12px_12px_0_0_#000] hover:shadow-[8px_8px_0_0_#000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200">
+              <p className="font-black uppercase text-2xl mb-6 text-black tracking-wide">Ready to ace your next interview?</p>
               <SignInButton mode="modal">
-                <Button size="lg" className="w-full rounded-none border-2 border-black shadow-[4px_4px_0_0_#000] text-lg font-bold">Get Started</Button>
+                <Button size="lg" className="w-full h-16 rounded-none border-4 border-black bg-white text-black hover:bg-black hover:text-white text-xl font-bold shadow-[4px_4px_0_0_#000] transition-all">Get Started Now</Button>
               </SignInButton>
             </div>
           </SignedOut>
