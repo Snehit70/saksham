@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Play, Pause, Square, Edit2, Save, X, Loader2 } from "lucide-react";
+import { Play, Pause, Square, Edit2, Save, X, Loader2, ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function AdminInterviewDetail() {
   const params = useParams();
@@ -39,7 +40,17 @@ export default function AdminInterviewDetail() {
   const handleComplete = () => transitionState({ id: interviewId, toState: "completed" });
 
   return (
-    <div className="container mx-auto py-8 grid grid-cols-3 gap-6 h-screen max-h-[90vh]">
+    <div className="container mx-auto py-8">
+      <div className="flex items-center gap-4 mb-6">
+        <Button asChild variant="outline" size="icon">
+          <Link href="/admin">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
+        <h1 className="text-2xl font-bold uppercase">Interview Monitor</h1>
+      </div>
+      
+      <div className="grid grid-cols-3 gap-6 h-screen max-h-[90vh]">
       <div className="col-span-2 flex flex-col space-y-4">
         <Card className="flex-1 flex flex-col overflow-hidden">
           <CardHeader className="border-b-4 border-black pb-4">
@@ -95,6 +106,7 @@ export default function AdminInterviewDetail() {
           </CardContent>
         </Card>
       </div>
+    </div>
     </div>
   );
 }
