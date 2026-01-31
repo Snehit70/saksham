@@ -1,4 +1,7 @@
-# Interview Prep Simulator
+# Saksham
+
+**Empowering you to shine in every interview!**  
+*हर Interview में कामयाबी का साथी*
 
 AI-driven interview practice platform with real-time feedback and admin oversight.
 
