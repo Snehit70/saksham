@@ -8,9 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Play, Pause, Square, CheckCircle, Edit2, Save, X } from "lucide-react";
+import { Play, Pause, Square, Edit2, Save, X, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
 
 export default function AdminInterviewDetail() {
   const params = useParams();
@@ -22,7 +21,18 @@ export default function AdminInterviewDetail() {
   const transitionState = useMutation(api.interviews.transitionState);
   const editMessage = useMutation(api.messages.edit);
 
-  if (!interview || !messages) return <div>Loading...</div>;
+  if (!interview || !messages) {
+    return (
+      <div className="container mx-auto py-8 flex items-center justify-center min-h-[50vh]">
+        <Card className="p-8">
+          <CardContent className="flex flex-col items-center space-y-4">
+            <Loader2 className="h-12 w-12 animate-spin" />
+            <p className="font-bold uppercase text-lg">Loading Interview...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const handleStop = () => transitionState({ id: interviewId, toState: "paused" });
   const handleResume = () => transitionState({ id: interviewId, toState: "in_progress" });
