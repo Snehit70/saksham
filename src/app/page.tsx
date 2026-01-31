@@ -122,7 +122,7 @@ export default function LandingPage() {
               Empowering you to shine in every interview!
             </p>
             <p className="text-2xl font-bold text-[#3300FF] tracking-tight">
-              हर Interview में कामयाबी का साथी
+              Har Interview Mein Kamyabi Ka Saathi
             </p>
             <p className="text-lg font-mono text-black font-bold mt-6">
               AI-driven mock interviews customized to your resume.
