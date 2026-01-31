@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-01-31
+
+### Fixed
+- **Settings Page Persistence**: Fixed bug where settings page didn't load existing settings from database
+  - Added `getDefault` query to fetch current default settings
+  - Settings now persist correctly after page refresh
+- **Badge Component Design**: Applied neo-brutalist design system compliance
+  - Changed from `rounded-full` to `rounded-none`
+  - Added hard offset shadows (`shadow-[2px_2px_0_0_#000]`)
+  - Changed from `font-semibold` to `font-bold uppercase`
+  - Replaced transparent borders with `border-2 border-black`
+
+### Added
+- **Admin Settings Page Improvements**:
+  - Replaced browser `alert()` with styled success banner (neo-brutalist design)
+  - Added validation: minimum 1 question per category, maximum 20 total
+  - Added loading state with spinner during save operation
+  - Added error handling with error banner for failed saves
+  - Added back button to navigate to admin dashboard
+- **Admin Interview Detail Page Improvements**:
+  - Styled loading state with neo-brutalist card and spinner
+  - Added back button to navigate to admin dashboard
+  - Added error handling for state transitions (Stop/Resume/Complete)
+  - Added success feedback banners after successful state transitions
+
+### Changed
+- **Admin UI/UX**: Improved user feedback and navigation across admin pages
+  - All feedback now uses consistent neo-brutalist styled banners
+  - Better error messages for validation and operation failures
+  - Improved loading states with visual feedback
+
+### Technical Details
+- **Files Changed**: 3 files modified
+  - `src/components/ui/badge.tsx`
+  - `src/app/admin/settings/page.tsx`
+  - `src/app/admin/interview/[id]/page.tsx`
+  - `convex/interviewSettings.ts`
+- **Commits**: 9 commits on feat/admin-page-fixes branch
+- **Version Bump**: 0.2.0 → 0.2.1 (patch version for bug fixes and improvements)
+
 ## [0.2.0] - 2026-01-31
 
 ### Added
