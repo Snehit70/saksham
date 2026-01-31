@@ -25,13 +25,28 @@ export default function AdminInterviewDetail() {
   const transitionState = useMutation(api.interviews.transitionState);
   const editMessage = useMutation(api.messages.edit);
 
-  if (!interview || !messages) {
+  if (interview === undefined || messages === undefined) {
     return (
       <div className="container mx-auto py-8 flex items-center justify-center min-h-[50vh]">
         <Card className="p-8">
           <CardContent className="flex flex-col items-center space-y-4">
             <Loader2 className="h-12 w-12 animate-spin" />
             <p className="font-bold uppercase text-lg">Loading Interview...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (interview === null || messages === null) {
+    return (
+      <div className="container mx-auto py-8 flex items-center justify-center min-h-[50vh]">
+        <Card className="p-8">
+          <CardContent className="flex flex-col items-center space-y-4">
+            <p className="font-bold uppercase text-lg text-red-600">Interview not found or unauthorized</p>
+            <Button asChild>
+              <Link href="/admin">Back to Dashboard</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
