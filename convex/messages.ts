@@ -1,6 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAuth, requireAdmin } from "./auth";
+import { getNextCategory } from "./lib/stateMachine";
 
 export const create = mutation({
   args: {
@@ -41,9 +42,25 @@ export const create = mutation({
     if (args.role === "ai") {
       const interview = await ctx.db.get(args.interviewId);
       if (interview) {
-        await ctx.db.patch(args.interviewId, {
-          questionCount: interview.questionCount + 1,
-        });
+        const settings = await ctx.db.get(interview.settingsId);
+        if (!settings) {
+          throw new Error("Interview settings not found");
+        }
+
+        const newQuestionCount = interview.questionCount + 1;
+        const nextCategory = getNextCategory(newQuestionCount, settings);
+
+        if (nextCategory === null) {
+          await ctx.db.patch(args.interviewId, {
+            questionCount: newQuestionCount,
+            status: "feedback",
+          });
+        } else {
+          await ctx.db.patch(args.interviewId, {
+            questionCount: newQuestionCount,
+            currentCategory: nextCategory,
+          });
+        }
       }
     }
   },
