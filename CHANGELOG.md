@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-01-31
+
+### Fixed
+- **Resume Parsing AI Migration**: Completed migration from Google Gemini to Cerebras
+  - Updated `convex/actions/parseResume.ts` to use Cerebras GPT-OSS-120B
+  - Removed `@ai-sdk/google` dependency
+  - Now uses `@ai-sdk/openai-compatible` for Cerebras integration
+  - Consistent AI provider across all features (interview generation + resume parsing)
+
+### Changed
+- **Vercel Deployment Configuration**: Fixed deployment setup
+  - Removed `vercel.json` with broken secret references
+  - Added `convex.json` for proper Convex deployment configuration
+  - Set environment variables directly in Vercel dashboard
+  - Updated `.gitignore` to exclude `.env.vercel`
+
+### Technical Details
+- **Files Changed**: 4 files modified
+  - `convex/actions/parseResume.ts` (migrated to Cerebras)
+  - `convex.json` (added)
+  - `vercel.json` (removed)
+  - `.gitignore` (updated)
+- **Dependencies**: Removed `@ai-sdk/google`, using existing `@ai-sdk/openai-compatible`
+- **Version Bump**: 0.2.1 → 0.2.2 (patch version for bug fixes and configuration improvements)
+
 ## [0.2.1] - 2026-01-31
 
 ### Fixed
