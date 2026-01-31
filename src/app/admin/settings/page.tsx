@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,12 +13,27 @@ export default function SettingsPage() {
   const [technical, setTechnical] = useState(4);
   const [behavioral, setBehavioral] = useState(4);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [validationError, setValidationError] = useState("");
   
   const createSettings = useMutation(api.interviewSettings.createCustom);
 
   const handleSave = async () => {
+    const total = intro + technical + behavioral;
+    
+    if (intro < 1 || technical < 1 || behavioral < 1) {
+      setValidationError("Each category must have at least 1 question");
+      return;
+    }
+    
+    if (total > 20) {
+      setValidationError("Total questions cannot exceed 20");
+      return;
+    }
+    
+    setValidationError("");
+    
     await createSettings({
-      totalQuestions: intro + technical + behavioral,
+      totalQuestions: total,
       categoryDistribution: { intro, technical, behavioral },
     });
     setShowSuccess(true);
@@ -36,6 +51,12 @@ export default function SettingsPage() {
         </div>
       )}
       
+      {validationError && (
+        <div className="mb-6 p-4 border-4 border-black bg-red-400 text-white flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
+          <span className="font-bold uppercase">{validationError}</span>
+        </div>
+      )}
+      
       <Card>
         <CardHeader>
           <CardTitle>Question Distribution</CardTitle>
@@ -46,8 +67,9 @@ export default function SettingsPage() {
             <Input 
               type="number" 
               value={intro} 
-              onChange={(e) => setIntro(parseInt(e.target.value))}
-              min={0}
+              onChange={(e) => setIntro(parseInt(e.target.value) || 0)}
+              min={1}
+              max={20}
             />
           </div>
           
@@ -56,8 +78,9 @@ export default function SettingsPage() {
             <Input 
               type="number" 
               value={technical} 
-              onChange={(e) => setTechnical(parseInt(e.target.value))}
-              min={0}
+              onChange={(e) => setTechnical(parseInt(e.target.value) || 0)}
+              min={1}
+              max={20}
             />
           </div>
           
@@ -66,8 +89,9 @@ export default function SettingsPage() {
             <Input 
               type="number" 
               value={behavioral} 
-              onChange={(e) => setBehavioral(parseInt(e.target.value))}
-              min={0}
+              onChange={(e) => setBehavioral(parseInt(e.target.value) || 0)}
+              min={1}
+              max={20}
             />
           </div>
           
