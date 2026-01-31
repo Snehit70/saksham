@@ -1,8 +1,8 @@
 "use client";
 
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,16 @@ export default function SettingsPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   
+  const defaultSettings = useQuery(api.interviewSettings.getDefault);
   const createSettings = useMutation(api.interviewSettings.createCustom);
+  
+  useEffect(() => {
+    if (defaultSettings) {
+      setIntro(defaultSettings.categoryDistribution.intro);
+      setTechnical(defaultSettings.categoryDistribution.technical);
+      setBehavioral(defaultSettings.categoryDistribution.behavioral);
+    }
+  }, [defaultSettings]);
 
   const handleSave = async () => {
     const total = intro + technical + behavioral;

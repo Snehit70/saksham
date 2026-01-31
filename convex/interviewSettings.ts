@@ -40,3 +40,14 @@ export const get = query({
     return await ctx.db.get(args.id);
   },
 });
+
+export const getDefault = query({
+  handler: async (ctx) => {
+    const defaultSettings = await ctx.db
+      .query("interviewSettings")
+      .filter((q) => q.eq(q.field("isDefault"), true))
+      .first();
+    
+    return defaultSettings;
+  },
+});
