@@ -6,7 +6,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Loader2 } from "lucide-react";
+import { CheckCircle, Loader2, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 export default function SettingsPage() {
   const [intro, setIntro] = useState(2);
@@ -53,7 +54,14 @@ export default function SettingsPage() {
 
   return (
     <div className="container mx-auto py-8 max-w-2xl">
-      <h1 className="text-4xl font-bold uppercase mb-8">Interview Settings</h1>
+      <div className="flex items-center gap-4 mb-8">
+        <Button asChild variant="outline" size="icon">
+          <Link href="/admin">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
+        <h1 className="text-4xl font-bold uppercase">Interview Settings</h1>
+      </div>
       
       {showSuccess && (
         <div className="mb-6 p-4 border-4 border-black bg-green-400 text-black flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
