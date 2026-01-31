@@ -1,7 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAuth, requireAdmin } from "./auth";
-import { getNextCategory } from "./lib/stateMachine";
+import { getNextCategory, validateTransition } from "./lib/stateMachine";
 
 export const create = mutation({
   args: {
@@ -47,10 +47,18 @@ export const create = mutation({
           throw new Error("Interview settings not found");
         }
 
+        if (interview.questionCount >= settings.totalQuestions) {
+          throw new Error("Interview question limit reached");
+        }
+
         const newQuestionCount = interview.questionCount + 1;
         const nextCategory = getNextCategory(newQuestionCount, settings);
 
         if (nextCategory === null) {
+          if (!validateTransition(interview.status, "feedback")) {
+            throw new Error(`Invalid state transition: ${interview.status} -> feedback`);
+          }
+          
           await ctx.db.patch(args.interviewId, {
             questionCount: newQuestionCount,
             status: "feedback",
