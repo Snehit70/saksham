@@ -43,6 +43,8 @@ export const get = query({
 
 export const getDefault = query({
   handler: async (ctx) => {
+    await requireAdmin(ctx);
+    
     const defaultSettings = await ctx.db
       .query("interviewSettings")
       .filter((q) => q.eq(q.field("isDefault"), true))
