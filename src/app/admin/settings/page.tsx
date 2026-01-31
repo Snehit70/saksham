@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Loader2 } from "lucide-react";
 
 export default function SettingsPage() {
   const [intro, setIntro] = useState(2);
@@ -14,6 +14,7 @@ export default function SettingsPage() {
   const [behavioral, setBehavioral] = useState(4);
   const [showSuccess, setShowSuccess] = useState(false);
   const [validationError, setValidationError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   
   const createSettings = useMutation(api.interviewSettings.createCustom);
 
@@ -31,11 +32,14 @@ export default function SettingsPage() {
     }
     
     setValidationError("");
+    setIsLoading(true);
     
     await createSettings({
       totalQuestions: total,
       categoryDistribution: { intro, technical, behavioral },
     });
+    
+    setIsLoading(false);
     setShowSuccess(true);
     setTimeout(() => setShowSuccess(false), 3000);
   };
@@ -101,7 +105,16 @@ export default function SettingsPage() {
               <span className="text-2xl font-bold">{intro + technical + behavioral}</span>
             </div>
             
-            <Button onClick={handleSave} className="w-full">Save Configuration</Button>
+            <Button onClick={handleSave} className="w-full" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Configuration"
+              )}
+            </Button>
           </div>
         </CardContent>
       </Card>
