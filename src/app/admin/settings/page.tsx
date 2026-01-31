@@ -14,6 +14,7 @@ export default function SettingsPage() {
   const [behavioral, setBehavioral] = useState(4);
   const [showSuccess, setShowSuccess] = useState(false);
   const [validationError, setValidationError] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   
   const createSettings = useMutation(api.interviewSettings.createCustom);
@@ -32,16 +33,22 @@ export default function SettingsPage() {
     }
     
     setValidationError("");
+    setErrorMessage("");
     setIsLoading(true);
     
-    await createSettings({
-      totalQuestions: total,
-      categoryDistribution: { intro, technical, behavioral },
-    });
-    
-    setIsLoading(false);
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+    try {
+      await createSettings({
+        totalQuestions: total,
+        categoryDistribution: { intro, technical, behavioral },
+      });
+      
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (error) {
+      setErrorMessage("Failed to save settings. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -58,6 +65,12 @@ export default function SettingsPage() {
       {validationError && (
         <div className="mb-6 p-4 border-4 border-black bg-red-400 text-white flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
           <span className="font-bold uppercase">{validationError}</span>
+        </div>
+      )}
+      
+      {errorMessage && (
+        <div className="mb-6 p-4 border-4 border-black bg-red-400 text-white flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
+          <span className="font-bold uppercase">{errorMessage}</span>
         </div>
       )}
       
