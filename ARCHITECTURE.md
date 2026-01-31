@@ -1,8 +1,6 @@
-# Interview Prep Simulator - Architecture
+# Saksham - Architecture
 
-## Overview
-
-This document describes the core architectural decisions for the Interview Prep Simulator MVP.
+This document describes the core architectural decisions for the Saksham MVP.
 
 ## Chat Architecture
 

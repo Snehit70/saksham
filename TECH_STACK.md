@@ -1,4 +1,4 @@
-# Interview Prep Simulator - Tech Stack
+# Saksham - Tech Stack
 
 ## Stack Overview
 

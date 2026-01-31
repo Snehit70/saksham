@@ -64,8 +64,8 @@ const config = {
         'brutal-lg': '8px 8px 0 0 #000000',
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "sans-serif"], // Using Geist as placeholder for Space Grotesk
-        mono: ["var(--font-geist-mono)", "monospace"],
+        sans: ["var(--font-space-grotesk)", "sans-serif"],
+        mono: ["var(--font-space-mono)", "monospace"],
       },
     },
   },

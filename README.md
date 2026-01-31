@@ -1,4 +1,7 @@
-# Interview Prep Simulator
+# Saksham
+
+**Empowering you to shine in every interview!**  
+*Har Interview Mein Kamyabi Ka Saathi*
 
 AI-driven interview practice platform with real-time feedback and admin oversight.
 

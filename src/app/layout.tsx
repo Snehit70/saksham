@@ -16,8 +16,13 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Interview Prep Simulator",
-  description: "AI-driven interview practice with real-time feedback",
+  title: "Saksham | Interview Practice Platform",
+  description: "Saksham - Empowering you to shine in every interview! AI-driven interview practice platform with personalized feedback, resume-based questions, and real-time coaching.",
+  openGraph: {
+    title: "Saksham | Interview Practice Platform",
+    description: "Empowering you to shine in every interview! AI-driven interview practice with personalized feedback.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
