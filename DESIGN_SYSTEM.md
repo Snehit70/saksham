@@ -1,4 +1,4 @@
-# Interview Prep Simulator - Design System
+# Saksham - Design System
 
 ## Philosophy
 
@@ -394,7 +394,7 @@ className="bg-secondary text-white"
 ">
   <div className="max-w-7xl mx-auto flex items-center justify-between">
     <h1 className="font-heading font-black uppercase tracking-tight text-2xl">
-      Interview Prep
+      Saksham
     </h1>
     <nav className="flex gap-6">
       <a href="/history" className="font-mono font-bold hover:text-primary">
@@ -419,7 +419,7 @@ className="bg-secondary text-white"
 ">
   <div className="max-w-7xl mx-auto text-center">
     <p className="font-mono text-sm">
-      © 2026 Interview Prep Simulator
+      © 2026 Saksham
     </p>
   </div>
 </footer>
