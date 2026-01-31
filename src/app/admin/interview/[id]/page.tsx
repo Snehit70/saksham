@@ -8,13 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Play, Pause, Square, Edit2, Save, X, Loader2, ArrowLeft } from "lucide-react";
+import { Play, Pause, Square, Edit2, Save, X, Loader2, ArrowLeft, CheckCircle } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 
 export default function AdminInterviewDetail() {
   const params = useParams();
   const interviewId = params.id as Id<"interviews">;
+  
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   
   const interview = useQuery(api.interviews.get, { id: interviewId });
   const messages = useQuery(api.messages.list, { interviewId });
@@ -35,9 +38,41 @@ export default function AdminInterviewDetail() {
     );
   }
 
-  const handleStop = () => transitionState({ id: interviewId, toState: "paused" });
-  const handleResume = () => transitionState({ id: interviewId, toState: "in_progress" });
-  const handleComplete = () => transitionState({ id: interviewId, toState: "completed" });
+  const handleStop = async () => {
+    try {
+      await transitionState({ id: interviewId, toState: "paused" });
+      setSuccessMessage("Interview paused successfully");
+      setErrorMessage("");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (error) {
+      setErrorMessage("Failed to pause interview");
+      setSuccessMessage("");
+    }
+  };
+  
+  const handleResume = async () => {
+    try {
+      await transitionState({ id: interviewId, toState: "in_progress" });
+      setSuccessMessage("Interview resumed successfully");
+      setErrorMessage("");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (error) {
+      setErrorMessage("Failed to resume interview");
+      setSuccessMessage("");
+    }
+  };
+  
+  const handleComplete = async () => {
+    try {
+      await transitionState({ id: interviewId, toState: "completed" });
+      setSuccessMessage("Interview completed successfully");
+      setErrorMessage("");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (error) {
+      setErrorMessage("Failed to complete interview");
+      setSuccessMessage("");
+    }
+  };
 
   return (
     <div className="container mx-auto py-8">
@@ -49,6 +84,19 @@ export default function AdminInterviewDetail() {
         </Button>
         <h1 className="text-2xl font-bold uppercase">Interview Monitor</h1>
       </div>
+      
+      {successMessage && (
+        <div className="mb-6 p-4 border-4 border-black bg-green-400 text-black flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
+          <CheckCircle className="h-5 w-5" />
+          <span className="font-bold uppercase">{successMessage}</span>
+        </div>
+      )}
+      
+      {errorMessage && (
+        <div className="mb-6 p-4 border-4 border-black bg-red-400 text-white flex items-center space-x-2 shadow-[4px_4px_0_0_#000] rounded-none">
+          <span className="font-bold uppercase">{errorMessage}</span>
+        </div>
+      )}
       
       <div className="grid grid-cols-3 gap-6 h-screen max-h-[90vh]">
       <div className="col-span-2 flex flex-col space-y-4">
