@@ -1,10 +1,16 @@
-import { google } from "@ai-sdk/google";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { streamText, convertToModelMessages } from "ai";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
 import { generateQuestionPrompt, InterviewContext } from "@/lib/prompts";
 import { auth } from "@clerk/nextjs/server";
+
+const cerebras = createOpenAICompatible({
+  name: "cerebras",
+  baseURL: "https://api.cerebras.ai/v1",
+  apiKey: process.env.CEREBRAS_API_KEY,
+});
 
 export const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
@@ -37,6 +43,13 @@ export async function POST(req: Request) {
   const settings = await convex.query(api.interviewSettings.get, { id: interview.settingsId });
   if (!settings) return new Response("Settings not found", { status: 404 });
 
+  if (interview.questionCount >= settings.totalQuestions) {
+    return new Response(
+      JSON.stringify({ error: "Interview complete", code: "INTERVIEW_COMPLETE" }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
   const previousQuestions = [];
   for (let i = 0; i < filteredMessages.length - 1; i += 2) {
     if (filteredMessages[i].role === 'assistant' && filteredMessages[i+1]?.role === 'user') {
@@ -64,7 +77,7 @@ export async function POST(req: Request) {
     : modelMessages;
 
   const result = await streamText({
-    model: google("gemini-2.5-flash"),
+    model: cerebras("gpt-oss-120b"),
     messages: [
       { role: "system", content: systemPrompt },
       ...finalMessages,

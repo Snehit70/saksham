@@ -12,10 +12,12 @@ import { cn } from "@/lib/utils";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
+import { useRouter } from "next/navigation";
 
 interface ChatInterfaceProps {
   interviewId: string;
   initialMessages?: any[];
+  isComplete?: boolean;
   onComplete?: () => void;
 }
 
@@ -27,10 +29,11 @@ function transformToUIMessages(convexMessages: any[]) {
   }));
 }
 
-export default function ChatInterface({ interviewId, initialMessages = [], onComplete }: ChatInterfaceProps) {
+export default function ChatInterface({ interviewId, initialMessages = [], isComplete = false, onComplete }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const saveUserMessage = useMutation(api.messages.create);
   const hasTriggeredFirstQuestion = useRef(false);
+  const router = useRouter();
   
   const { messages, status, sendMessage, setMessages } = useChat({
     transport: new DefaultChatTransport({
@@ -68,6 +71,15 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
       sendMessage({ text: 'START_INTERVIEW' });
     }
   }, [messages.length, sendMessage, status]);
+
+  useEffect(() => {
+    if (isComplete) {
+      const timer = setTimeout(() => {
+        router.push(`/interview/${interviewId}/results`);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isComplete, interviewId, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,19 +154,27 @@ export default function ChatInterface({ interviewId, initialMessages = [], onCom
         </ScrollArea>
       </CardContent>
       <div className="border-t-4 border-black p-4 bg-muted/20">
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your answer..."
-            className="flex-1"
-            disabled={isLoading}
-          />
-          <Button type="submit" disabled={isLoading || !input.trim()}>
-            <Send className="h-4 w-4 mr-2" />
-            Send
-          </Button>
-        </form>
+        {isComplete ? (
+          <div className="border-4 border-black bg-primary p-4 shadow-[4px_4px_0_0_#000] text-center">
+            <span className="font-mono font-bold uppercase tracking-wide">
+              Interview Complete — Redirecting to Results...
+            </span>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Type your answer..."
+              className="flex-1"
+              disabled={isLoading}
+            />
+            <Button type="submit" disabled={isLoading || !input.trim()}>
+              <Send className="h-4 w-4 mr-2" />
+              Send
+            </Button>
+          </form>
+        )}
       </div>
     </Card>
   );

@@ -4,9 +4,15 @@ import { action } from "../_generated/server";
 import { v } from "convex/values";
 import { api } from "../_generated/api";
 import { generateObject } from "ai";
-import { google } from "@ai-sdk/google";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { generateFeedbackPrompt, InterviewContext } from "../../src/lib/prompts";
+
+const cerebras = createOpenAICompatible({
+  name: "cerebras",
+  baseURL: "https://api.cerebras.ai/v1",
+  apiKey: process.env.CEREBRAS_API_KEY,
+});
 
 export const generateAnalysis = action({
   args: { interviewId: v.id("interviews") },
@@ -42,7 +48,7 @@ export const generateAnalysis = action({
     const prompt = generateFeedbackPrompt(context);
 
     const { object } = await generateObject({
-      model: google("gemini-2.5-flash"),
+      model: cerebras("gpt-oss-120b"),
       schema: z.object({
         score: z.number().min(1).max(10),
         summary: z.string(),

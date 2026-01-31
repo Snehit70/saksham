@@ -2,12 +2,13 @@
 
 import { useAction, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Id } from "@convex/_generated/dataModel";
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 export default function ResultsPage() {
   const params = useParams();
@@ -56,6 +57,14 @@ export default function ResultsPage() {
 
   return (
     <div className="container mx-auto py-8 space-y-8">
+      <div className="flex items-center justify-between">
+        <Button asChild variant="outline">
+          <Link href="/history">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to History
+          </Link>
+        </Button>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle className="text-4xl">Interview Analysis</CardTitle>

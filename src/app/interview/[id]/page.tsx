@@ -33,6 +33,7 @@ export default function InterviewPage() {
       <ChatInterface 
         interviewId={interviewId} 
         initialMessages={messages || []}
+        isComplete={interview.status === "feedback" || interview.status === "completed"}
       />
     </div>
   );
