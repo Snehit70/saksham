@@ -37,12 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Improved loading states with visual feedback
 
 ### Technical Details
-- **Files Changed**: 3 files modified
+- **Files Changed**: 4 files modified
   - `src/components/ui/badge.tsx`
   - `src/app/admin/settings/page.tsx`
   - `src/app/admin/interview/[id]/page.tsx`
   - `convex/interviewSettings.ts`
-- **Commits**: 9 commits on feat/admin-page-fixes branch
+- **Commits**: 11 commits on feat/admin-page-fixes branch
 - **Version Bump**: 0.2.0 → 0.2.1 (patch version for bug fixes and improvements)
 
 ## [0.2.0] - 2026-01-31
