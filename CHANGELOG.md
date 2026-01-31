@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.0] - 2026-01-31
+
+### Added
+- **Complete Saksham Branding**: Rebranded entire application from "Interview Prep Simulator" to "Saksham"
+  - New app name: Saksham (meaning "capable" in Hindi)
+  - English tagline: "Empowering you to shine in every interview!"
+  - Hinglish tagline: "Har Interview Mein Kamyabi Ka Saathi"
+- **Versioning Guidelines**: Added semantic versioning guidelines to AGENTS.md
+  - Patch (0.0.x+1): Bug fixes, minor tweaks, dependency updates
+  - Minor (0.x.0+1): New features, UI redesigns, significant improvements
+  - Major (x.0.0+1): Breaking changes, major milestones, production-ready release
+
+### Changed
+- **Landing Page Redesign**: Complete overhaul of the landing page with neo-brutalist design
+  - Massive "SAKSHAM" hero branding (text-8xl/9xl)
+  - Bilingual taglines with distinct visual treatments
+  - Terminal-style description with left border accent
+  - Highlighter effect on Hinglish tagline (yellow background, black text, rotation)
+  - Increased spacing throughout (space-y-10 for generous whitespace)
+- **UI Enhancements**: Improved visual hierarchy and design consistency
+  - Fixed font configuration (Space Grotesk for headings, Space Mono for body)
+  - Updated header background from white to warm off-white (#FFFEF0)
+  - Increased header text size (text-2xl → text-3xl)
+  - Fixed button borders (border-2 → border-4 for design system compliance)
+  - Enhanced CTA section with larger padding, bigger shadows, and hover effects
+- **Metadata Updates**: Updated all app metadata and Open Graph tags
+  - Title: "Saksham | Interview Practice Platform"
+  - Description: "Saksham - Empowering you to shine in every interview! AI-driven interview practice platform with personalized feedback, resume-based questions, and real-time coaching."
+  - Open Graph tags for better social sharing
+
+### Fixed
+- **Font Loading**: Fixed critical font configuration issue in tailwind.config.ts
+  - Changed from Geist font variables to Space Grotesk/Mono variables
+  - Ensures fonts load correctly across the entire application
+- **Tagline Format**: Corrected Hinglish tagline from Devanagari script to Roman script
+  - Changed from "हर Interview में कामयाबी का साथी" to "Har Interview Mein Kamyabi Ka Saathi"
+
+### Documentation
+- **README.md**: Updated with Saksham branding and bilingual taglines
+- **AGENTS.md**: Added versioning guidelines and updated project context with new branding
+- **WORKFLOW.md**: Updated title to "Saksham - Workflow"
+- **TECH_STACK.md**: Updated title to "Saksham - Tech Stack"
+- **DESIGN_SYSTEM.md**: Updated title, header example, and footer copyright to "Saksham"
+- **ARCHITECTURE.md**: Updated title and project description to "Saksham"
+
+### Technical Details
+- **Files Changed**: 10 files modified (76 insertions, 32 deletions)
+- **Commits**: 9 commits on feat/saksham-branding branch
+- **Version Bump**: 0.1.0 → 0.2.0 (minor version for new branding feature)
+
+## [0.1.0] - 2026-01-30
+
+### Added
+- Initial release of Interview Prep Simulator
+- Resume upload with PDF parsing (unpdf)
+- AI-powered interview questions (Cerebras GPT-OSS-120B)
+- Real-time chat interface with streaming responses
+- Admin dashboard for monitoring interviews
+- Feedback generation and review system
+- Neo-brutalist design system
+- Convex backend with real-time subscriptions
+- Clerk authentication
+
+---
+
+[0.2.0]: https://github.com/Snehit70/interviewprep/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Snehit70/interviewprep/releases/tag/v0.1.0
