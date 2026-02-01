@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-02-01
+
+### Fixed
+- **Interview State Machine**: Fixed `ready → feedback` invalid transition error
+  - Interview now correctly transitions to `in_progress` on first AI message
+  - Prevents crash when completing interview
+- **Duplicate Feedback Prevention**: Fixed crash when multiple feedback records exist
+  - `feedback.generate` now checks for existing feedback before inserting (idempotent)
+  - `feedback.get` uses `.first()` instead of `.unique()` to handle existing duplicates
+- **Results Page Back Button**: Added back button to "Feedback Locked" state
+  - Users can now navigate back to history from pending feedback screen
+
+### Added
+- **Exit Interview Button**: Users can now exit mid-interview
+  - Added `ready → abandoned` and `in_progress → abandoned` state transitions
+  - Added `abandoned` to `transitionState` mutation args
+  - Confirmation dialog warns users their progress will be lost
+  - Redirects to history page after abandoning
+- **Header Navigation Links**: Added nav links per DESIGN_SYSTEM.md spec
+  - "History" link visible for signed-in users
+  - "Admin" link visible only for admin users
+- **History Page Back Button**: Added back button to navigate to landing page
+
+### Changed
+- **State Machine**: Updated valid transitions
+  - `ready`: now allows `["in_progress", "abandoned"]`
+  - `in_progress`: now allows `["paused", "feedback", "abandoned"]`
+
+### Technical Details
+- **Files Changed**: 8 files modified
+  - `convex/messages.ts` (auto-transition to in_progress)
+  - `convex/lib/stateMachine.ts` (added abandoned transitions)
+  - `convex/interviews.ts` (added abandoned to transitionState args)
+  - `convex/feedback.ts` (duplicate prevention + graceful handling)
+  - `src/app/interview/[id]/page.tsx` (exit button with confirmation)
+  - `src/app/interview/[id]/results/page.tsx` (back button for locked state)
+  - `src/app/history/page.tsx` (back button)
+  - `src/app/page.tsx` (header nav links)
+
 ## [0.2.2] - 2026-01-31
 
 ### Fixed
