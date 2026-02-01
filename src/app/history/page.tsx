@@ -2,12 +2,12 @@
 
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, ArrowLeft } from "lucide-react";
 
 export default function HistoryPage() {
   const interviews = useQuery(api.history.getMyInterviews);
@@ -22,8 +22,14 @@ export default function HistoryPage() {
 
   return (
     <div className="container mx-auto py-8 max-w-4xl">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex items-center gap-4 mb-8">
+        <Button asChild variant="outline" size="icon">
+          <Link href="/">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
         <h1 className="text-4xl font-bold uppercase">Interview History</h1>
+        <div className="flex-1" />
         <Button asChild>
           <Link href="/">
             <Plus className="mr-2 h-4 w-4" /> New Interview
