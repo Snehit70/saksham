@@ -131,8 +131,8 @@ export default function AdminInterviewDetail() {
         feedbackId: feedback._id,
         score: feedbackForm.score,
         summary: feedbackForm.summary,
-        strengths: feedbackForm.strengths,
-        improvements: feedbackForm.improvements,
+        strengths: feedbackForm.strengths.filter(Boolean),
+        improvements: feedbackForm.improvements.filter(Boolean),
       });
       setSuccessMessage("Feedback updated successfully");
       setErrorMessage("");
@@ -265,7 +265,7 @@ export default function AdminInterviewDetail() {
                     <label className="text-xs font-bold uppercase mb-1 block">Strengths (one per line)</label>
                     <textarea
                       value={feedbackForm.strengths.join('\n')}
-                      onChange={(e) => setFeedbackForm({ ...feedbackForm, strengths: e.target.value.split('\n').filter(Boolean) })}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, strengths: e.target.value.split('\n') })}
                       className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
                       rows={3}
                     />
@@ -274,7 +274,7 @@ export default function AdminInterviewDetail() {
                     <label className="text-xs font-bold uppercase mb-1 block">Improvements (one per line)</label>
                     <textarea
                       value={feedbackForm.improvements.join('\n')}
-                      onChange={(e) => setFeedbackForm({ ...feedbackForm, improvements: e.target.value.split('\n').filter(Boolean) })}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, improvements: e.target.value.split('\n') })}
                       className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
                       rows={3}
                     />

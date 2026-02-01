@@ -68,7 +68,7 @@ export const listByInterview = query({
     const logs = await ctx.db
       .query("auditLog")
       .order("desc")
-      .filter((q) => q.eq(q.field("targetId"), args.interviewId))
+      .filter((q) => q.eq(q.field("targetId"), args.interviewId as string))
       .collect();
 
     const adminIds = [...new Set(logs.map((l) => l.adminId))];
