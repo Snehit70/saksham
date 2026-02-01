@@ -75,7 +75,8 @@ export const transitionState = mutation({
       v.literal("in_progress"),
       v.literal("paused"),
       v.literal("feedback"),
-      v.literal("completed")
+      v.literal("completed"),
+      v.literal("abandoned")
     ),
   },
   handler: async (ctx, args) => {
