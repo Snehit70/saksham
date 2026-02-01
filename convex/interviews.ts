@@ -114,5 +114,31 @@ export const transitionState = mutation({
     }
 
     await ctx.db.patch(args.id, updates);
+
+    if (isAdmin && ["paused", "completed"].includes(args.toState)) {
+      const actionMap: Record<string, string> = {
+        paused: "stop",
+        completed: "force_complete",
+      };
+      await ctx.db.insert("auditLog", {
+        adminId: user._id,
+        action: actionMap[args.toState] || args.toState,
+        targetType: "interview",
+        targetId: args.id,
+        details: JSON.stringify({ fromState: interview.status, toState: args.toState }),
+        timestamp: Date.now(),
+      });
+    }
+
+    if (isAdmin && args.toState === "in_progress" && interview.status === "paused") {
+      await ctx.db.insert("auditLog", {
+        adminId: user._id,
+        action: "resume",
+        targetType: "interview",
+        targetId: args.id,
+        details: JSON.stringify({ fromState: interview.status, toState: args.toState }),
+        timestamp: Date.now(),
+      });
+    }
   },
 });

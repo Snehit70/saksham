@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
 import { useParams } from "next/navigation";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Play, Pause, Square, Edit2, Save, X, Loader2, ArrowLeft, CheckCircle } from "lucide-react";
+import { Play, Pause, Square, Edit2, Save, X, Loader2, ArrowLeft, CheckCircle, Send } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -18,14 +18,25 @@ export default function AdminInterviewDetail() {
   
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isEditingFeedback, setIsEditingFeedback] = useState(false);
+  const [feedbackForm, setFeedbackForm] = useState({
+    score: 0,
+    summary: "",
+    strengths: [] as string[],
+    improvements: [] as string[],
+  });
   
   const interview = useQuery(api.interviews.get, { id: interviewId });
   const messages = useQuery(api.messages.list, { interviewId });
+  const feedback = useQuery(api.feedback.get, { interviewId });
   
   const transitionState = useMutation(api.interviews.transitionState);
   const editMessage = useMutation(api.messages.edit);
+  const releaseFeedback = useMutation(api.feedback.release);
+  const overrideFeedback = useMutation(api.feedback.override);
+  const forceCompleteWithFeedback = useAction(api.actions.generateFeedback.forceCompleteWithFeedback);
 
-  if (interview === undefined || messages === undefined) {
+  if (interview === undefined || messages === undefined || feedback === undefined) {
     return (
       <div className="container mx-auto py-8 flex items-center justify-center min-h-[50vh]">
         <Card className="p-8">
@@ -77,14 +88,58 @@ export default function AdminInterviewDetail() {
     }
   };
   
-  const handleComplete = async () => {
+  const handleForceComplete = async () => {
     try {
-      await transitionState({ id: interviewId, toState: "completed" });
-      setSuccessMessage("Interview completed successfully");
+      await forceCompleteWithFeedback({ interviewId });
+      setSuccessMessage("Interview force completed with feedback generated");
+      setErrorMessage("");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (error: any) {
+      setErrorMessage(error.message || "Failed to force complete interview");
+      setSuccessMessage("");
+    }
+  };
+
+  const handleReleaseFeedback = async () => {
+    if (!feedback) return;
+    try {
+      await releaseFeedback({ feedbackId: feedback._id });
+      setSuccessMessage("Feedback released to user");
       setErrorMessage("");
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (error) {
-      setErrorMessage("Failed to complete interview");
+      setErrorMessage("Failed to release feedback");
+      setSuccessMessage("");
+    }
+  };
+
+  const handleEditFeedback = () => {
+    if (!feedback) return;
+    setFeedbackForm({
+      score: feedback.score,
+      summary: feedback.summary,
+      strengths: feedback.strengths,
+      improvements: feedback.improvements,
+    });
+    setIsEditingFeedback(true);
+  };
+
+  const handleSaveFeedback = async () => {
+    if (!feedback) return;
+    try {
+      await overrideFeedback({
+        feedbackId: feedback._id,
+        score: feedbackForm.score,
+        summary: feedbackForm.summary,
+        strengths: feedbackForm.strengths,
+        improvements: feedbackForm.improvements,
+      });
+      setSuccessMessage("Feedback updated successfully");
+      setErrorMessage("");
+      setIsEditingFeedback(false);
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } catch (error) {
+      setErrorMessage("Failed to update feedback");
       setSuccessMessage("");
     }
   };
@@ -126,13 +181,15 @@ export default function AdminInterviewDetail() {
                   </Button>
                 )}
                 {interview.status === "paused" && (
-                  <Button onClick={handleResume} className="bg-green-600 hover:bg-green-700">
-                    <Play className="mr-2 h-4 w-4" /> Resume
-                  </Button>
+                  <>
+                    <Button onClick={handleResume} className="bg-green-600 hover:bg-green-700">
+                      <Play className="mr-2 h-4 w-4" /> Resume
+                    </Button>
+                    <Button onClick={handleForceComplete} variant="secondary">
+                      <Square className="mr-2 h-4 w-4" /> Force Complete
+                    </Button>
+                  </>
                 )}
-                <Button onClick={handleComplete} variant="secondary">
-                  <Square className="mr-2 h-4 w-4" /> Force Complete
-                </Button>
               </div>
             </div>
           </CardHeader>
@@ -148,7 +205,7 @@ export default function AdminInterviewDetail() {
         </Card>
       </div>
 
-      <div className="col-span-1 space-y-4">
+      <div className="col-span-1 space-y-4 overflow-y-auto">
         <Card>
           <CardHeader><CardTitle>Context</CardTitle></CardHeader>
           <CardContent>
@@ -168,6 +225,115 @@ export default function AdminInterviewDetail() {
             </div>
           </CardContent>
         </Card>
+
+        {feedback && (
+          <Card>
+            <CardHeader className="border-b-4 border-black pb-4">
+              <div className="flex justify-between items-center">
+                <CardTitle>Feedback</CardTitle>
+                {!isEditingFeedback && (
+                  <Button size="sm" variant="outline" onClick={handleEditFeedback}>
+                    <Edit2 className="h-3 w-3 mr-2" /> Edit
+                  </Button>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="pt-4">
+              {isEditingFeedback ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold uppercase mb-1 block">Score (1-10)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={feedbackForm.score}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, score: parseInt(e.target.value) })}
+                      className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase mb-1 block">Summary</label>
+                    <textarea
+                      value={feedbackForm.summary}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, summary: e.target.value })}
+                      className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
+                      rows={4}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase mb-1 block">Strengths (one per line)</label>
+                    <textarea
+                      value={feedbackForm.strengths.join('\n')}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, strengths: e.target.value.split('\n').filter(Boolean) })}
+                      className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase mb-1 block">Improvements (one per line)</label>
+                    <textarea
+                      value={feedbackForm.improvements.join('\n')}
+                      onChange={(e) => setFeedbackForm({ ...feedbackForm, improvements: e.target.value.split('\n').filter(Boolean) })}
+                      className="w-full border-4 border-black bg-background px-4 py-2 font-mono rounded-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button onClick={handleSaveFeedback} className="flex-1">
+                      <Save className="h-3 w-3 mr-2" /> Save
+                    </Button>
+                    <Button onClick={() => setIsEditingFeedback(false)} variant="outline" className="flex-1">
+                      <X className="h-3 w-3 mr-2" /> Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4 font-mono text-sm">
+                  <div>
+                    <span className="text-xs font-bold uppercase text-muted-foreground block mb-1">Score</span>
+                    <span className="text-2xl font-bold">{feedback.score}/10</span>
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold uppercase text-muted-foreground block mb-1">Summary</span>
+                    <p className="text-sm">{feedback.summary}</p>
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold uppercase text-muted-foreground block mb-1">Strengths</span>
+                    <ul className="list-disc list-inside space-y-1">
+                      {feedback.strengths.map((s, i) => (
+                        <li key={i} className="text-sm">{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold uppercase text-muted-foreground block mb-1">Improvements</span>
+                    <ul className="list-disc list-inside space-y-1">
+                      {feedback.improvements.map((imp, i) => (
+                        <li key={i} className="text-sm">{imp}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  {'adminOverride' in feedback && feedback.adminOverride && (
+                    <div className="p-2 border-2 border-black bg-yellow-200 text-black">
+                      <span className="text-xs font-bold uppercase">Admin Override</span>
+                    </div>
+                  )}
+                  {!feedback.releasedAt && (
+                    <Button onClick={handleReleaseFeedback} className="w-full">
+                      <Send className="h-3 w-3 mr-2" /> Release to User
+                    </Button>
+                  )}
+                  {feedback.releasedAt && (
+                    <div className="p-2 border-2 border-black bg-green-200 text-black">
+                      <span className="text-xs font-bold uppercase">Released</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
     </div>
@@ -177,19 +343,29 @@ export default function AdminInterviewDetail() {
 function MessageItem({ message, onSave }: { message: any, onSave: (c: string) => void }) {
   const [isEditing, setIsEditing] = useState(false);
   const [content, setContent] = useState(message.content);
+  const [error, setError] = useState("");
 
-  const handleSave = () => {
-    onSave(content);
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      await onSave(content);
+      setIsEditing(false);
+      setError("");
+    } catch (err: any) {
+      setError(err.message || "Failed to save");
+    }
   };
 
+  const canEdit = message.role === "ai";
+
   return (
-    <div className={cn("p-4 border-4 border-black", message.role === "ai" ? "bg-white mr-8" : "bg-primary text-primary-foreground ml-8")}>
+    <div className={cn("p-4 border-4 border-black", message.role === "ai" ? "bg-white ml-8" : "bg-primary text-primary-foreground mr-8")}>
       <div className="flex justify-between items-start mb-2">
         <span className="text-xs font-bold uppercase">{message.role}</span>
-        <button onClick={() => setIsEditing(!isEditing)} className="hover:text-accent">
-          {isEditing ? <X className="h-3 w-3" /> : <Edit2 className="h-3 w-3" />}
-        </button>
+        {canEdit && (
+          <button onClick={() => setIsEditing(!isEditing)} className="hover:text-accent">
+            {isEditing ? <X className="h-3 w-3" /> : <Edit2 className="h-3 w-3" />}
+          </button>
+        )}
       </div>
       
       {isEditing ? (
@@ -197,9 +373,10 @@ function MessageItem({ message, onSave }: { message: any, onSave: (c: string) =>
           <textarea 
             value={content} 
             onChange={(e) => setContent(e.target.value)}
-            className="w-full bg-background text-foreground p-2 font-mono text-sm border-2 border-black"
+            className="w-full bg-background text-foreground p-2 font-mono text-sm border-2 border-black rounded-none"
             rows={3}
           />
+          {error && <p className="text-xs text-red-600 font-bold">{error}</p>}
           <Button size="sm" onClick={handleSave} className="w-full h-8">
             <Save className="h-3 w-3 mr-2" /> Save Edit
           </Button>

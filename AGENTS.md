@@ -792,3 +792,68 @@ Configure Settings → Apply to New Interviews
 ```
 Upload → Parse → Confirm → Fetch Settings → Interview → Feedback → Release
 ```
+
+## Admin System
+
+The admin system provides full control over the interview process with strict accountability via audit logging.
+
+### Audit Logging
+
+All administrative actions are logged to the `auditLog` table. This is critical for accountability, especially for actions that modify interview data.
+
+**Logged Actions**:
+- `stop`: Pausing an active interview
+- `resume`: Resuming a paused interview
+- `force_complete`: Ending an interview early
+- `edit_message`: Modifying an AI message
+- `override_feedback`: Changing AI-generated feedback
+- `release_feedback`: Releasing feedback to the user
+
+**Implementation**:
+```typescript
+// convex/auditLog.ts
+export const create = mutation({
+  handler: async (ctx, args) => {
+    const { user } = await requireAdmin(ctx);
+    await ctx.db.insert("auditLog", {
+      adminId: user._id,
+      action: args.action,
+      targetType: args.targetType,
+      targetId: args.targetId,
+      details: args.details,
+      timestamp: Date.now(),
+    });
+  },
+});
+```
+
+### Message Editing
+
+Admins can edit messages to correct AI mistakes or clarify questions.
+
+**Restrictions**:
+- ✅ Can only edit messages with `role: "ai"`
+- ❌ CANNOT edit user responses (preserves integrity of candidate's answers)
+- All edits are audit logged with original and new content
+
+### Feedback Management
+
+1. **Generation**: AI generates feedback based on transcript
+2. **Review**: Feedback is saved with `releasedAt: null` (hidden from user)
+3. **Override (Optional)**: Admin can edit score, summary, strengths, improvements
+   - Sets `adminOverride: true`
+   - Sets `overrideBy: adminId`
+4. **Release**: Admin clicks "Release to User"
+   - Sets `releasedAt: timestamp`
+   - Transitions interview to `completed` state if needed
+
+### Force Complete
+
+Allows admins to end an interview early while still providing value.
+
+**Logic**:
+1. Checks if interview is in `paused` state
+2. Verifies minimum 3 user responses (required for meaningful feedback)
+3. Generates feedback based on partial transcript
+4. Transitions state directly: `paused → completed` (skips `feedback` state)
+5. Feedback is created in unreleased state for review
