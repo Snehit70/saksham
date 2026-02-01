@@ -54,9 +54,18 @@ export const create = mutation({
         const newQuestionCount = interview.questionCount + 1;
         const nextCategory = getNextCategory(newQuestionCount, settings);
 
+        // Transition ready -> in_progress on first AI message
+        let newStatus = interview.status;
+        if (interview.status === "ready") {
+          if (!validateTransition("ready", "in_progress")) {
+            throw new Error("Invalid state transition: ready -> in_progress");
+          }
+          newStatus = "in_progress";
+        }
+
         if (nextCategory === null) {
-          if (!validateTransition(interview.status, "feedback")) {
-            throw new Error(`Invalid state transition: ${interview.status} -> feedback`);
+          if (!validateTransition(newStatus, "feedback")) {
+            throw new Error(`Invalid state transition: ${newStatus} -> feedback`);
           }
           
           await ctx.db.patch(args.interviewId, {
@@ -67,6 +76,7 @@ export const create = mutation({
           await ctx.db.patch(args.interviewId, {
             questionCount: newQuestionCount,
             currentCategory: nextCategory,
+            ...(newStatus !== interview.status && { status: newStatus }),
           });
         }
       }

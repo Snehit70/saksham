@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useAction } from "convex/react";
+import { useMutation, useAction, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useRouter } from "next/navigation";
 import ResumeUpload from "@/components/resume/ResumeUpload";
@@ -8,6 +8,7 @@ import ResumePreviewStructured, { StructuredResumeData } from "@/components/resu
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import Link from "next/link";
 
 export default function LandingPage() {
   const [step, setStep] = useState<"upload" | "preview">("upload");
@@ -21,6 +22,7 @@ export default function LandingPage() {
   const updateParsedData = useMutation(api.resumes.updateParsedData);
   const createInterview = useMutation(api.interviews.create);
   const structureResume = useAction(api.actions.parseResume.structureResume);
+  const currentUser = useQuery(api.users.getUser);
   
   const router = useRouter();
 
@@ -100,8 +102,18 @@ export default function LandingPage() {
     <div className="min-h-screen bg-background flex flex-col text-foreground">
       <header className="border-b-4 border-black p-6 flex justify-between items-center bg-background">
         <h1 className="text-3xl font-black uppercase tracking-tighter text-black">SAKSHAM</h1>
-        <div className="flex gap-4">
+        <div className="flex items-center gap-6">
           <SignedIn>
+            <nav className="flex gap-6">
+              <Link href="/history" className="font-mono font-bold hover:text-primary">
+                History
+              </Link>
+              {currentUser?.role === "admin" && (
+                <Link href="/admin" className="font-mono font-bold hover:text-primary">
+                  Admin
+                </Link>
+              )}
+            </nav>
             <UserButton />
           </SignedIn>
           <SignedOut>

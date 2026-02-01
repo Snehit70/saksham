@@ -62,18 +62,25 @@ Valid transitions:
 
 ```
 parsing → ready          (resume confirmed)
-ready → in_progress      (user starts)
+ready → in_progress      (user starts / first AI message)
+ready → abandoned        (user exits before starting)
 in_progress → paused     (admin stops)
 in_progress → feedback   (all questions done)
+in_progress → abandoned  (user exits mid-interview)
 paused → in_progress     (admin resumes)
 paused → completed       (admin force completes)
 feedback → completed     (feedback released)
 ```
 
+**Terminal states** (no transitions out):
+- `completed` - Interview finished normally
+- `abandoned` - User exited early
+
 **Invalid transitions** (must reject):
 - `ready` → `completed` (can't skip interview)
 - `feedback` → `in_progress` (can't restart after feedback)
 - `completed` → any state (terminal state)
+- `abandoned` → any state (terminal state)
 
 **Implementation**:
 ```typescript
@@ -81,11 +88,12 @@ feedback → completed     (feedback released)
 export function validateTransition(from: Status, to: Status): boolean {
   const validTransitions: Record<Status, Status[]> = {
     parsing: ['ready'],
-    ready: ['in_progress'],
-    in_progress: ['paused', 'feedback'],
+    ready: ['in_progress', 'abandoned'],
+    in_progress: ['paused', 'feedback', 'abandoned'],
     paused: ['in_progress', 'completed'],
     feedback: ['completed'],
     completed: [],
+    abandoned: [],
   };
   
   return validTransitions[from]?.includes(to) ?? false;

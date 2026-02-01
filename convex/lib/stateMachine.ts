@@ -6,8 +6,8 @@ export type Category = "intro" | "technical" | "behavioral";
 export function validateTransition(from: Status, to: Status): boolean {
   const validTransitions: Record<Status, Status[]> = {
     parsing: ["ready"],
-    ready: ["in_progress"],
-    in_progress: ["paused", "feedback"],
+    ready: ["in_progress", "abandoned"],
+    in_progress: ["paused", "feedback", "abandoned"],
     paused: ["in_progress", "completed"],
     feedback: ["completed"],
     completed: [],

@@ -17,7 +17,16 @@ export const generate = mutation({
     if (!interview) throw new Error("Interview not found");
     if (interview.userId !== user._id && user.role !== "admin") throw new Error("Unauthorized");
 
-    await ctx.db.insert("feedback", {
+    const existingFeedback = await ctx.db
+      .query("feedback")
+      .withIndex("by_interviewId", (q) => q.eq("interviewId", args.interviewId))
+      .first();
+    
+    if (existingFeedback) {
+      return existingFeedback._id;
+    }
+
+    const feedbackId = await ctx.db.insert("feedback", {
       interviewId: args.interviewId,
       score: args.score,
       summary: args.summary,
@@ -30,6 +39,8 @@ export const generate = mutation({
     await ctx.db.patch(args.interviewId, {
       status: "feedback",
     });
+
+    return feedbackId;
   },
 });
 
@@ -42,7 +53,7 @@ export const get = query({
     const feedback = await ctx.db
       .query("feedback")
       .withIndex("by_interviewId", (q) => q.eq("interviewId", args.interviewId))
-      .unique();
+      .first();
 
     if (!feedback) return null;
 

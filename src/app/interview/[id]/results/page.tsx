@@ -39,18 +39,26 @@ export default function ResultsPage() {
 
   if (feedback && !feedback.releasedAt) {
     return (
-      <div className="container mx-auto py-20 max-w-2xl text-center space-y-6">
-        <div className="bg-accent p-8 border-4 border-black shadow-[8px_8px_0_0_#000]">
-          <Lock className="h-16 w-16 mx-auto mb-4" />
-          <h2 className="text-3xl font-bold uppercase mb-2">Feedback Locked</h2>
-          <p className="font-mono text-lg">
-            Your interview analysis is pending admin review. <br/>
-            We ensure every candidate gets personalized, human-verified feedback.
-          </p>
-        </div>
-        <Button onClick={() => window.location.reload()} variant="outline">
-          Check Status
+      <div className="container mx-auto py-8 space-y-6">
+        <Button asChild variant="outline">
+          <Link href="/history">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to History
+          </Link>
         </Button>
+        <div className="max-w-2xl mx-auto text-center space-y-6">
+          <div className="bg-accent p-8 border-4 border-black shadow-[8px_8px_0_0_#000]">
+            <Lock className="h-16 w-16 mx-auto mb-4" />
+            <h2 className="text-3xl font-bold uppercase mb-2">Feedback Locked</h2>
+            <p className="font-mono text-lg">
+              Your interview analysis is pending admin review. <br/>
+              We ensure every candidate gets personalized, human-verified feedback.
+            </p>
+          </div>
+          <Button onClick={() => window.location.reload()} variant="outline">
+            Check Status
+          </Button>
+        </div>
       </div>
     );
   }
