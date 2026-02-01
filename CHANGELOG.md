@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-02-01
+
+### Added
+- **Complete Admin System**: Implemented all documented admin features from ARCHITECTURE.md
+  - **Feedback Release**: Admin can now release feedback to users
+    - Added `feedback.release` mutation with `releasedAt` timestamp
+    - Transitions interview from `feedback` to `completed` state
+    - "Release to User" button in admin interview detail page
+  - **Feedback Override**: Admin can edit AI-generated feedback
+    - Added `feedback.override` mutation for score/summary/strengths/improvements
+    - Sets `adminOverride: true` and `overrideBy` fields
+    - Full edit UI with form validation in admin page
+  - **Force Complete with Feedback**: Admin can force complete paused interviews
+    - Added `forceCompleteWithFeedback` action that generates feedback for partial interviews
+    - Requires minimum 3 user responses for meaningful feedback
+    - Transitions `paused → completed` with feedback generation
+  - **Audit Logging**: All admin actions now logged for accountability
+    - Created `convex/auditLog.ts` with `create`, `list`, and `listByInterview` functions
+    - Logs: stop, resume, force_complete, edit_message, override_feedback, release_feedback
+    - Includes admin ID, timestamp, target info, and action details
+
+### Changed
+- **Message Editing Restrictions**: Only AI messages can be edited by admins
+  - Prevents falsification of user responses
+  - Error thrown if attempting to edit user messages
+  - Edit button only shown for AI messages in UI
+- **Message Layout**: Fixed visual layout to match interview context
+  - AI messages now on LEFT (interviewer asking questions)
+  - User messages now on RIGHT (candidate responding)
+  - Previous layout was reversed and confusing
+- **Conditional Force Complete**: Button only shown when interview is paused
+  - Prevents invalid state transitions
+  - Cleaner admin UI with context-appropriate actions
+
+### Fixed
+- **Feedback Generation State Handling**: Fixed state transition conflicts
+  - Added `skipStateTransition` flag to `feedback.generate` mutation
+  - Force complete now correctly goes `paused → completed` without intermediate `feedback` state
+  - Prevents invalid state transition errors
+
+### Technical Details
+- **New Files**:
+  - `convex/auditLog.ts` - Audit logging system
+- **Modified Files**: 6 files
+  - `convex/feedback.ts` - Added release, override mutations; skipStateTransition flag
+  - `convex/messages.ts` - Restricted editing to AI messages; added audit logging
+  - `convex/interviews.ts` - Added audit logging for state transitions
+  - `convex/actions/generateFeedback.ts` - Added forceCompleteWithFeedback action
+  - `src/app/admin/interview/[id]/page.tsx` - Complete UI overhaul with feedback management
+- **Architecture Alignment**: 50% → 100% of documented admin features now implemented
+
 ## [0.3.0] - 2026-02-01
 
 ### Fixed

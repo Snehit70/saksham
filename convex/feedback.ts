@@ -1,6 +1,6 @@
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { requireAuth } from "./auth";
+import { requireAuth, requireAdmin } from "./auth";
 
 export const generate = mutation({
   args: {
@@ -9,6 +9,7 @@ export const generate = mutation({
     summary: v.string(),
     strengths: v.array(v.string()),
     improvements: v.array(v.string()),
+    skipStateTransition: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { user } = await requireAuth(ctx);
@@ -36,15 +37,15 @@ export const generate = mutation({
       createdAt: Date.now(),
     });
 
-    await ctx.db.patch(args.interviewId, {
-      status: "feedback",
-    });
+    if (!args.skipStateTransition) {
+      await ctx.db.patch(args.interviewId, {
+        status: "feedback",
+      });
+    }
 
     return feedbackId;
   },
 });
-
-import { query } from "./_generated/server";
 
 export const get = query({
   args: { interviewId: v.id("interviews") },
@@ -74,5 +75,86 @@ export const get = query({
     }
 
     return feedback;
+  },
+});
+
+export const release = mutation({
+  args: {
+    feedbackId: v.id("feedback"),
+  },
+  handler: async (ctx, args) => {
+    const { user } = await requireAdmin(ctx);
+
+    const feedback = await ctx.db.get(args.feedbackId);
+    if (!feedback) throw new Error("Feedback not found");
+
+    if (feedback.releasedAt) {
+      throw new Error("Feedback already released");
+    }
+
+    await ctx.db.patch(args.feedbackId, {
+      releasedAt: Date.now(),
+    });
+
+    const interview = await ctx.db.get(feedback.interviewId);
+    if (interview && interview.status === "feedback") {
+      await ctx.db.patch(feedback.interviewId, {
+        status: "completed",
+        completedAt: Date.now(),
+      });
+    }
+
+    await ctx.db.insert("auditLog", {
+      adminId: user._id,
+      action: "release_feedback",
+      targetType: "feedback",
+      targetId: args.feedbackId,
+      details: JSON.stringify({ interviewId: feedback.interviewId }),
+      timestamp: Date.now(),
+    });
+
+    return { success: true, releasedBy: user._id };
+  },
+});
+
+export const override = mutation({
+  args: {
+    feedbackId: v.id("feedback"),
+    score: v.optional(v.number()),
+    summary: v.optional(v.string()),
+    strengths: v.optional(v.array(v.string())),
+    improvements: v.optional(v.array(v.string())),
+  },
+  handler: async (ctx, args) => {
+    const { user } = await requireAdmin(ctx);
+
+    const feedback = await ctx.db.get(args.feedbackId);
+    if (!feedback) throw new Error("Feedback not found");
+
+    const updates: Record<string, unknown> = {
+      adminOverride: true,
+      overrideBy: user._id,
+    };
+
+    if (args.score !== undefined) updates.score = args.score;
+    if (args.summary !== undefined) updates.summary = args.summary;
+    if (args.strengths !== undefined) updates.strengths = args.strengths;
+    if (args.improvements !== undefined) updates.improvements = args.improvements;
+
+    await ctx.db.patch(args.feedbackId, updates);
+
+    await ctx.db.insert("auditLog", {
+      adminId: user._id,
+      action: "override_feedback",
+      targetType: "feedback",
+      targetId: args.feedbackId,
+      details: JSON.stringify({ 
+        interviewId: feedback.interviewId,
+        updatedFields: Object.keys(updates).filter(k => k !== "adminOverride" && k !== "overrideBy"),
+      }),
+      timestamp: Date.now(),
+    });
+
+    return { success: true, overrideBy: user._id };
   },
 });

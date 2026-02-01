@@ -92,12 +92,34 @@ export const edit = mutation({
   handler: async (ctx, args) => {
     const { user } = await requireAdmin(ctx);
     
+    const message = await ctx.db.get(args.id);
+    if (!message) throw new Error("Message not found");
+    
+    if (message.role !== "ai") {
+      throw new Error("Only AI messages can be edited");
+    }
+    
     await ctx.db.patch(args.id, {
       content: args.content,
       adminEdited: true,
       editedAt: Date.now(),
       editedBy: user._id,
     });
+
+    await ctx.db.insert("auditLog", {
+      adminId: user._id,
+      action: "edit_message",
+      targetType: "message",
+      targetId: args.id,
+      details: JSON.stringify({ 
+        interviewId: message.interviewId, 
+        originalContent: message.content.substring(0, 100),
+        newContent: args.content.substring(0, 100),
+      }),
+      timestamp: Date.now(),
+    });
+
+    return { messageId: args.id, editedBy: user._id };
   },
 });
 
