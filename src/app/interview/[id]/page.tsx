@@ -62,7 +62,7 @@ export default function InterviewPage() {
       </div>
 
       {showExitConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
           <div className="border-4 border-black bg-background p-6 shadow-[8px_8px_0_0_#000] max-w-md">
             <h2 className="font-bold uppercase text-xl mb-4">Exit Interview?</h2>
             <p className="font-mono text-sm mb-6">
