@@ -177,6 +177,10 @@ useEffect(() => {
 - Convex reactive queries provide new messages via `initialMessages`
 - `useEffect` detects new Convex messages and syncs to `useChat` state
 
+**Message Ordering**:
+- Messages are queried with `.order("asc")` to guarantee chronological order by timestamp
+- This ensures admin monitor and user interface display messages in the correct sequence
+
 ### Category Progression
 
 - **Admin-Configurable**: Question counts set by admin (default: 2/4/4, total 10)
@@ -184,6 +188,11 @@ useEffect(() => {
 - **Technical**: skills, experience questions
 - **Behavioral**: soft skills, scenarios questions
 - **Validation**: Min 1 per category, max 20 total
+
+**Critical: Question Counting Logic**
+- `questionCount` increments when USER submits an answer (not when AI asks a question)
+- This ensures the user can answer all N questions before interview transitions to feedback
+- Implementation: `messages.create` mutation increments count only when `args.role === "user"`
 
 ```typescript
 function getNextCategory(

@@ -39,46 +39,46 @@ export const create = mutation({
       adminEdited: false,
     });
 
-    if (args.role === "ai") {
-      const interview = await ctx.db.get(args.interviewId);
-      if (interview) {
-        const settings = await ctx.db.get(interview.settingsId);
-        if (!settings) {
-          throw new Error("Interview settings not found");
-        }
+    const interview = await ctx.db.get(args.interviewId);
+    if (!interview) return;
 
-        if (interview.questionCount >= settings.totalQuestions) {
-          throw new Error("Interview question limit reached");
-        }
+    const settings = await ctx.db.get(interview.settingsId);
+    if (!settings) {
+      throw new Error("Interview settings not found");
+    }
 
-        const newQuestionCount = interview.questionCount + 1;
-        const nextCategory = getNextCategory(newQuestionCount, settings);
+    if (args.role === "ai" && interview.status === "ready") {
+      if (!validateTransition("ready", "in_progress")) {
+        throw new Error("Invalid state transition: ready -> in_progress");
+      }
+      await ctx.db.patch(args.interviewId, {
+        status: "in_progress",
+      });
+    }
 
-        // Transition ready -> in_progress on first AI message
-        let newStatus = interview.status;
-        if (interview.status === "ready") {
-          if (!validateTransition("ready", "in_progress")) {
-            throw new Error("Invalid state transition: ready -> in_progress");
-          }
-          newStatus = "in_progress";
-        }
+    if (args.role === "user") {
+      if (interview.questionCount >= settings.totalQuestions) {
+        throw new Error("Interview question limit reached");
+      }
 
-        if (nextCategory === null) {
-          if (!validateTransition(newStatus, "feedback")) {
-            throw new Error(`Invalid state transition: ${newStatus} -> feedback`);
-          }
-          
-          await ctx.db.patch(args.interviewId, {
-            questionCount: newQuestionCount,
-            status: "feedback",
-          });
-        } else {
-          await ctx.db.patch(args.interviewId, {
-            questionCount: newQuestionCount,
-            currentCategory: nextCategory,
-            ...(newStatus !== interview.status && { status: newStatus }),
-          });
+      const newQuestionCount = interview.questionCount + 1;
+      const nextCategory = getNextCategory(newQuestionCount, settings);
+
+      if (nextCategory === null) {
+        const currentStatus = interview.status === "ready" ? "in_progress" : interview.status;
+        if (!validateTransition(currentStatus, "feedback")) {
+          throw new Error(`Invalid state transition: ${currentStatus} -> feedback`);
         }
+        
+        await ctx.db.patch(args.interviewId, {
+          questionCount: newQuestionCount,
+          status: "feedback",
+        });
+      } else {
+        await ctx.db.patch(args.interviewId, {
+          questionCount: newQuestionCount,
+          currentCategory: nextCategory,
+        });
       }
     }
   },
@@ -137,6 +137,7 @@ export const list = query({
     return await ctx.db
       .query("messages")
       .withIndex("by_interviewId", (q) => q.eq("interviewId", args.interviewId))
+      .order("asc")
       .collect();
   },
 });
