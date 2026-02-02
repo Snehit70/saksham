@@ -10,7 +10,7 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
 - **Framework**: Next.js 14 (App Router)
 - **Backend**: Convex (Real-time DB, Serverless Functions)
 - **Auth**: Clerk
-- **AI**: Vercel AI SDK + Cerebras GPT-OSS-120B
+- **AI**: Vercel AI SDK + Google Gemini 2.5 Flash
 - **Styling**: Tailwind CSS + shadcn/ui (Neo-Brutalist Design)
 - **Testing**: Vitest + React Testing Library
 
@@ -25,8 +25,8 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
    Copy `.env.local.example` to `.env.local` and fill in keys:
    - Convex: Run `npx convex dev` to auto-configure
    - Clerk: Create app in Clerk Dashboard
-   - Cerebras AI: Get API Key from [Cerebras Cloud](https://cloud.cerebras.ai/)
-   - Set Convex env: `npx convex env set CEREBRAS_API_KEY your_key_here`
+   - Google AI: Get API Key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+   - Set Convex env: `npx convex env set GOOGLE_GENERATIVE_AI_API_KEY your_key_here`
 
 3. **Run Development Server**
    ```bash
