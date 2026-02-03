@@ -4,14 +4,8 @@ import { action } from "../_generated/server";
 import { v } from "convex/values";
 import { extractText as extractPdfText } from "unpdf";
 import { generateObject } from "ai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { google } from "@ai-sdk/google";
 import { z } from "zod";
-
-const cerebras = createOpenAICompatible({
-  name: "cerebras",
-  baseURL: "https://api.cerebras.ai/v1",
-  apiKey: process.env.CEREBRAS_API_KEY,
-});
 
 export const extractText = action({
   args: { fileUrl: v.string() },
@@ -83,7 +77,7 @@ export const structureResume = action({
 
     try {
       const { object } = await generateObject({
-        model: cerebras("gpt-oss-120b"),
+        model: google("gemini-2.5-flash"),
         schema: resumeSchema,
         system: `You are a resume parser. Extract structured information from the resume text provided.
 
