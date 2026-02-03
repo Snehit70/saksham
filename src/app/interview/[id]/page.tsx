@@ -72,7 +72,7 @@ export default function InterviewPage() {
           totalQuestions={settings.totalQuestions}
           category={interview.currentCategory}
         />
-        {((interview.status as string) === "ready" || interview.status === "in_progress") && (
+        {interview.status === "in_progress" && (
           <Button 
             variant="destructive" 
             onClick={() => setShowExitConfirm(true)}
