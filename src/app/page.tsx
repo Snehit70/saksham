@@ -105,9 +105,11 @@ export default function LandingPage() {
         <div className="flex items-center gap-6">
           <SignedIn>
             <nav className="flex gap-6">
-              <Link href="/history" className="font-mono font-bold hover:text-primary">
-                History
-              </Link>
+              {currentUser?.role !== "admin" && (
+                <Link href="/history" className="font-mono font-bold hover:text-primary">
+                  History
+                </Link>
+              )}
               {currentUser?.role === "admin" && (
                 <Link href="/admin" className="font-mono font-bold hover:text-primary">
                   Admin
