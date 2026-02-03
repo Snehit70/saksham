@@ -5,6 +5,7 @@ import { api } from "@convex/_generated/api";
 import { useParams, useRouter } from "next/navigation";
 import ChatInterface from "@/components/interview/ChatInterface";
 import InterviewProgress from "@/components/interview/InterviewProgress";
+import WelcomeScreen from "@/components/interview/WelcomeScreen";
 import { Id } from "@convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
@@ -19,6 +20,7 @@ export default function InterviewPage() {
   
   const interview = useQuery(api.interviews.get, { id: interviewId });
   const settings = useQuery(api.interviewSettings.get, interview?.settingsId ? { id: interview.settingsId } : "skip");
+  const resume = useQuery(api.resumes.get, interview?.resumeId ? { id: interview.resumeId } : "skip");
   const messages = useQuery(api.messages.list, { interviewId });
   const transitionState = useMutation(api.interviews.transitionState);
 
@@ -33,10 +35,31 @@ export default function InterviewPage() {
     }
   };
 
+  const handleBeginInterview = async () => {
+    try {
+      await transitionState({ id: interviewId, toState: "in_progress" });
+    } catch (error) {
+      console.error("Failed to start interview:", error);
+    }
+  };
+
   if (!interview || !settings) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="animate-spin h-12 w-12 border-4 border-black border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (interview.status === "ready") {
+    return (
+      <div className="container mx-auto py-8">
+        <WelcomeScreen
+          userName={resume?.personalInfo?.name}
+          totalQuestions={settings.totalQuestions}
+          categoryDistribution={settings.categoryDistribution}
+          onBegin={handleBeginInterview}
+        />
       </div>
     );
   }

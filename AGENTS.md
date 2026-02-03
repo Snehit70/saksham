@@ -315,8 +315,13 @@ Before committing any UI:
 6. User confirms/edits sections individually
 7. Save structured data to DB
 8. Fetch interview settings (default or admin-selected)
-9. Create interview with settings snapshot
+9. Create interview with settings snapshot (status: "ready")
 10. DELETE PDF from storage ← CRITICAL
+11. Navigate to /interview/[id]
+12. Show WelcomeScreen (status: "ready")
+13. User clicks "Begin Interview"
+14. Transition to "in_progress"
+15. ChatInterface appears and triggers first question
 ```
 
 **AI Structuring** (`convex/actions/parseResume.ts`):
