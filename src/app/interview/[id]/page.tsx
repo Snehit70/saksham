@@ -51,7 +51,7 @@ export default function InterviewPage() {
     );
   }
 
-  if (interview.status === "ready") {
+  if ((interview.status as string) === "ready") {
     return (
       <div className="container mx-auto py-8">
         <WelcomeScreen
@@ -72,7 +72,7 @@ export default function InterviewPage() {
           totalQuestions={settings.totalQuestions}
           category={interview.currentCategory}
         />
-        {(interview.status === "ready" || interview.status === "in_progress") && (
+        {((interview.status as string) === "ready" || interview.status === "in_progress") && (
           <Button 
             variant="destructive" 
             onClick={() => setShowExitConfirm(true)}
