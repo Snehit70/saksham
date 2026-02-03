@@ -38,7 +38,7 @@ export const updateParsedData = mutation({
       phone: v.string(),
       location: v.optional(v.string()),
       linkedin: v.optional(v.string()),
-      github: v.optional(v.string()),
+      github: v.optional(v.array(v.string())),
     })),
     skills: v.array(v.string()),
     experience: v.array(v.string()),

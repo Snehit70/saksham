@@ -47,7 +47,7 @@ const resumeSchema = z.object({
     phone: z.string(),
     location: z.string().optional(),
     linkedin: z.string().optional(),
-    github: z.string().optional(),
+    github: z.array(z.string()).optional(),
   }).optional(),
   education: z.array(z.string()),
   experience: z.array(z.string()),
@@ -82,13 +82,14 @@ export const structureResume = action({
         system: `You are a resume parser. Extract structured information from the resume text provided.
 
 For each field:
-- personalInfo: Extract name, email, phone. Optional: location, linkedin URL, github URL
+- personalInfo: Extract name, email, phone. Optional: location, linkedin URL, github URLs (array of ALL GitHub profile URLs found)
 - education: Array of strings, each entry should be "Degree - Institution (Year)" format
 - experience: Array of strings, each entry should be "Role @ Company (Duration) - Brief description"
 - skills: Array of technical skills only (programming languages, frameworks, tools)
 - projects: Array of objects with name, description, and optional technologies array
 
 If information is missing or unclear, omit that field or use empty arrays.
+For github field: Extract ALL GitHub profile URLs as an array. Return empty array if none found.
 Return valid JSON matching the schema.`,
         prompt: `Parse this resume:\n\n${args.extractedText}`,
       });

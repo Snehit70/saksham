@@ -11,7 +11,7 @@ export interface PersonalInfo {
   phone: string;
   location?: string;
   linkedin?: string;
-  github?: string;
+  github?: string[];
 }
 
 export interface Project {
@@ -39,7 +39,19 @@ export default function ResumePreviewStructured({
   onConfirm,
   onRetake,
 }: ResumePreviewStructuredProps) {
-  const [localData, setLocalData] = useState<StructuredResumeData>(data);
+  const normalizedData: StructuredResumeData = {
+    ...data,
+    personalInfo: data.personalInfo ? {
+      ...data.personalInfo,
+      github: Array.isArray(data.personalInfo.github)
+        ? data.personalInfo.github
+        : data.personalInfo.github
+        ? [data.personalInfo.github as any]
+        : undefined,
+    } : undefined,
+  };
+
+  const [localData, setLocalData] = useState<StructuredResumeData>(normalizedData);
   const [editingSection, setEditingSection] = useState<string | null>(null);
   const [editBuffer, setEditBuffer] = useState<string>("");
   const [editingPersonalInfo, setEditingPersonalInfo] = useState<PersonalInfo | null>(null);
@@ -63,7 +75,7 @@ export default function ResumePreviewStructured({
           phone: "",
           location: "",
           linkedin: "",
-          github: "",
+          github: [],
         });
         break;
       case "education":
@@ -122,8 +134,27 @@ export default function ResumePreviewStructured({
       return;
     }
 
+    const githubUrls = (editingPersonalInfo.github || []).filter(url => url.trim());
+    if (githubUrls.length > 0) {
+      const invalidGithub = githubUrls.find(url => !url.toLowerCase().includes('github.com'));
+      if (invalidGithub) {
+        setValidationError("All GitHub URLs must contain 'github.com'");
+        return;
+      }
+
+      const uniqueUrls = new Set(githubUrls);
+      if (uniqueUrls.size !== githubUrls.length) {
+        setValidationError("Duplicate GitHub URLs found. Please remove duplicates.");
+        return;
+      }
+    }
+
     setValidationError("");
-    setLocalData({ ...localData, personalInfo: editingPersonalInfo });
+    const cleanedPersonalInfo = {
+      ...editingPersonalInfo,
+      github: githubUrls.length > 0 ? githubUrls : undefined,
+    };
+    setLocalData({ ...localData, personalInfo: cleanedPersonalInfo });
     setEditingSection(null);
     setEditingPersonalInfo(null);
   };
@@ -268,15 +299,49 @@ export default function ResumePreviewStructured({
                   </div>
                   <div>
                     <label className="block font-bold text-sm mb-2 text-black">
-                      GitHub
+                      GitHub Accounts
                     </label>
-                    <Input
-                      type="url"
-                      value={editingPersonalInfo.github || ""}
-                      onChange={(e) => setEditingPersonalInfo({ ...editingPersonalInfo, github: e.target.value })}
-                      className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
-                      placeholder="https://github.com/username"
-                    />
+                    <div className="space-y-2">
+                      {(editingPersonalInfo.github || []).map((url, idx) => (
+                        <div key={idx} className="flex gap-2">
+                          <Input
+                            type="url"
+                            value={url}
+                            onChange={(e) => {
+                              const newGithub = [...(editingPersonalInfo.github || [])];
+                              newGithub[idx] = e.target.value;
+                              setEditingPersonalInfo({ ...editingPersonalInfo, github: newGithub });
+                            }}
+                            className="rounded-none border-4 border-black focus-visible:border-primary focus-visible:ring-0"
+                            placeholder="https://github.com/username"
+                          />
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              const newGithub = (editingPersonalInfo.github || []).filter((_, i) => i !== idx);
+                              setEditingPersonalInfo({ ...editingPersonalInfo, github: newGithub });
+                            }}
+                            size="sm"
+                            variant="destructive"
+                            className="border-4 border-black rounded-none shrink-0"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          const newGithub = [...(editingPersonalInfo.github || []), ""];
+                          setEditingPersonalInfo({ ...editingPersonalInfo, github: newGithub });
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="w-full border-4 border-black rounded-none shadow-[4px_4px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-transform font-bold uppercase text-xs"
+                      >
+                        + Add GitHub Account
+                      </Button>
+                    </div>
                   </div>
                   <div className="flex gap-2 pt-2">
                     <Button
@@ -317,10 +382,15 @@ export default function ResumePreviewStructured({
                       <span className="font-bold">LinkedIn:</span> {localData.personalInfo.linkedin}
                     </p>
                   )}
-                  {localData.personalInfo.github && (
-                    <p className="text-black">
-                      <span className="font-bold">GitHub:</span> {localData.personalInfo.github}
-                    </p>
+                  {localData.personalInfo.github && localData.personalInfo.github.length > 0 && (
+                    <div className="text-black">
+                      <span className="font-bold">GitHub:</span>
+                      <ul className="ml-4 mt-1">
+                        {localData.personalInfo.github.map((url, idx) => (
+                          <li key={idx}>• {url}</li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
               )}
