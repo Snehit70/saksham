@@ -9,6 +9,12 @@ export const generate = mutation({
     summary: v.string(),
     strengths: v.array(v.string()),
     improvements: v.array(v.string()),
+    questions: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string(),
+      feedback: v.string(),
+      score: v.number(),
+    }))),
     skipStateTransition: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
@@ -33,6 +39,7 @@ export const generate = mutation({
       summary: args.summary,
       strengths: args.strengths,
       improvements: args.improvements,
+      questions: args.questions,
       adminOverride: false,
       createdAt: Date.now(),
     });
@@ -71,6 +78,7 @@ export const get = query({
         summary: "",
         strengths: [],
         improvements: [],
+        questions: [],
       };
     }
 
@@ -124,6 +132,12 @@ export const override = mutation({
     summary: v.optional(v.string()),
     strengths: v.optional(v.array(v.string())),
     improvements: v.optional(v.array(v.string())),
+    questions: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string(),
+      feedback: v.string(),
+      score: v.number(),
+    }))),
   },
   handler: async (ctx, args) => {
     const { user } = await requireAdmin(ctx);
@@ -140,6 +154,7 @@ export const override = mutation({
     if (args.summary !== undefined) updates.summary = args.summary;
     if (args.strengths !== undefined) updates.strengths = args.strengths;
     if (args.improvements !== undefined) updates.improvements = args.improvements;
+    if (args.questions !== undefined) updates.questions = args.questions;
 
     await ctx.db.patch(args.feedbackId, updates);
 

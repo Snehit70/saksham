@@ -51,6 +51,12 @@ export const generateAnalysis = action({
         summary: z.string(),
         strengths: z.array(z.string()),
         improvements: z.array(z.string()),
+        questions: z.array(z.object({
+          question: z.string(),
+          answer: z.string(),
+          feedback: z.string(),
+          score: z.number().min(1).max(10),
+        })).optional().default([]),
       }),
       system: prompt,
       prompt: "Generate interview feedback based on the transcript.",
@@ -62,6 +68,7 @@ export const generateAnalysis = action({
       summary: object.summary,
       strengths: object.strengths,
       improvements: object.improvements,
+      questions: object.questions,
     });
   },
 });
@@ -122,6 +129,12 @@ export const forceCompleteWithFeedback = action({
         summary: z.string(),
         strengths: z.array(z.string()),
         improvements: z.array(z.string()),
+        questions: z.array(z.object({
+          question: z.string(),
+          answer: z.string(),
+          feedback: z.string(),
+          score: z.number().min(1).max(10),
+        })).optional().default([]),
       }),
       system: prompt,
       prompt: "Generate interview feedback based on the partial transcript. This interview was force-completed early.",
@@ -133,6 +146,7 @@ export const forceCompleteWithFeedback = action({
       summary: object.summary,
       strengths: object.strengths,
       improvements: object.improvements,
+      questions: object.questions,
       skipStateTransition: true,
     });
 
