@@ -8,8 +8,6 @@ const nextConfig: NextConfig = {
       "@radix-ui/react-progress",
       "@radix-ui/react-scroll-area",
       "@radix-ui/react-slot",
-      "recharts",
-      "framer-motion"
     ],
   },
 };
