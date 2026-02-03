@@ -875,13 +875,41 @@ Admins can edit messages to correct AI mistakes or clarify questions.
 ### Feedback Management
 
 1. **Generation**: AI generates feedback based on transcript
+   - Includes structured per-question analysis: `{ question, answer, feedback, score }`
 2. **Review**: Feedback is saved with `releasedAt: null` (hidden from user)
-3. **Override (Optional)**: Admin can edit score, summary, strengths, improvements
+3. **Override (Optional)**: Admin can edit:
+   - Overall Score, Summary, Strengths, Improvements
+   - Per-Question Feedback & Score
    - Sets `adminOverride: true`
    - Sets `overrideBy: adminId`
 4. **Release**: Admin clicks "Release to User"
    - Sets `releasedAt: timestamp`
    - Transitions interview to `completed` state if needed
+
+### Feedback Architecture
+
+**Schema (`convex/schema.ts`)**:
+```typescript
+feedback: defineTable({
+  // ... existing fields
+  questions: v.optional(v.array(v.object({
+    question: v.string(),
+    answer: v.string(),
+    feedback: v.string(),
+    score: v.number(),
+  }))),
+})
+```
+
+**Generation Logic**:
+- Prompt updated to request detailed per-question analysis in JSON format
+- One-shot generation: Summary + Detailed Breakdown in single request
+- Zod schema ensures structure matches database requirements
+
+**User Interface**:
+- **Admin**: Edit mode supports modifying question-level feedback
+- **User**: Result page features tabs (Overview / Detailed Analysis)
+- **Styling**: Strict Neo-brutalist (Accordions, Cards, Badges)
 
 ### Force Complete
 
