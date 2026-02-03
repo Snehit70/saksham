@@ -28,15 +28,10 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="container mx-auto py-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold uppercase">Admin Dashboard</h1>
-        <Button asChild>
-          <Link href="/admin/settings">Settings</Link>
-        </Button>
-      </div>
+    <div className="space-y-8">
+      <h1 className="text-4xl font-bold uppercase">Admin Dashboard</h1>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
