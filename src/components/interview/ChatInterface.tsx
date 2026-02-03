@@ -66,11 +66,11 @@ export default function ChatInterface({ interviewId, initialMessages = [], isCom
   }, [messages]);
 
   useEffect(() => {
-    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status !== 'submitted' && status !== 'streaming') {
+    if (messages.length === 0 && !hasTriggeredFirstQuestion.current && status !== 'submitted' && status !== 'streaming' && !isComplete) {
       hasTriggeredFirstQuestion.current = true;
       sendMessage({ text: 'START_INTERVIEW' });
     }
-  }, [messages.length, sendMessage, status]);
+  }, [messages.length, sendMessage, status, isComplete]);
 
   useEffect(() => {
     if (isComplete) {
