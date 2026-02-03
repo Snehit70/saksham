@@ -287,7 +287,7 @@ export default function AdminInterviewDetail() {
                     <div>
                       <h3 className="text-sm font-bold uppercase mb-2 border-b-2 border-black pb-1">Per-Question Feedback</h3>
                       {feedbackForm.questions.map((q, i) => (
-                        <div key={i} className="border-2 border-black p-4 mb-4 bg-gray-50">
+                        <div key={i} className="border-4 border-black p-4 mb-4 bg-white">
                           <div className="mb-2">
                             <span className="text-xs font-bold uppercase text-muted-foreground">Question</span>
                             <p className="text-sm font-mono mt-1">{q.question}</p>
@@ -372,8 +372,8 @@ export default function AdminInterviewDetail() {
                       <span className="text-xs font-bold uppercase text-muted-foreground block mb-2">Per-Question Analysis</span>
                       <div className="space-y-4">
                         {feedback.questions.map((q, i) => (
-                          <div key={i} className="border-2 border-black p-3 shadow-[4px_4px_0_0_#000]">
-                            <div className="flex justify-between items-start mb-2 border-b-2 border-black pb-2">
+                          <div key={i} className="border-4 border-black p-3 shadow-[4px_4px_0_0_#000]">
+                            <div className="flex justify-between items-start mb-2 border-b-4 border-black pb-2">
                               <span className="text-xs font-bold uppercase text-muted-foreground">Q{i + 1}</span>
                               <span className="font-bold text-sm bg-black text-white px-2 py-0.5">Score: {q.score}/10</span>
                             </div>
@@ -383,7 +383,7 @@ export default function AdminInterviewDetail() {
                             </div>
                             <div className="mb-2">
                               <p className="text-xs font-bold text-muted-foreground mb-1">Answer</p>
-                              <p className="text-sm font-mono bg-gray-100 p-2 mb-2">{q.answer}</p>
+                              <p className="text-sm font-mono bg-muted/20 p-2 mb-2">{q.answer}</p>
                             </div>
                             <div>
                               <p className="text-xs font-bold text-muted-foreground mb-1">Feedback</p>
@@ -396,7 +396,7 @@ export default function AdminInterviewDetail() {
                   )}
 
                   {'adminOverride' in feedback && feedback.adminOverride && (
-                    <div className="p-2 border-2 border-black bg-yellow-200 text-black">
+                    <div className="p-2 border-4 border-black bg-yellow-200 text-black">
                       <span className="text-xs font-bold uppercase">Admin Override</span>
                     </div>
                   )}
@@ -406,7 +406,7 @@ export default function AdminInterviewDetail() {
                     </Button>
                   )}
                   {feedback.releasedAt && (
-                    <div className="p-2 border-2 border-black bg-green-200 text-black">
+                    <div className="p-2 border-4 border-black bg-green-200 text-black">
                       <span className="text-xs font-bold uppercase">Released</span>
                     </div>
                   )}
@@ -454,7 +454,7 @@ function MessageItem({ message, onSave }: { message: any, onSave: (c: string) =>
           <textarea 
             value={content} 
             onChange={(e) => setContent(e.target.value)}
-            className="w-full bg-background text-foreground p-2 font-mono text-sm border-2 border-black rounded-none"
+            className="w-full bg-background text-foreground p-2 font-mono text-sm border-4 border-black rounded-none"
             rows={3}
           />
           {error && <p className="text-xs text-red-600 font-bold">{error}</p>}

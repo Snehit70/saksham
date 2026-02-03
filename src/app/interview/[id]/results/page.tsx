@@ -87,7 +87,7 @@ export default function ResultsPage() {
                 "px-6 py-3 font-bold uppercase tracking-wide border-4 border-black transition-all duration-200 rounded-none",
                 activeTab === "overview"
                   ? "bg-black text-white"
-                  : "bg-white text-black hover:bg-gray-100"
+                  : "bg-white text-black hover:bg-accent hover:translate-x-1 hover:translate-y-1 hover:shadow-none shadow-[4px_4px_0_0_#000]"
               )}
             >
               Overview
@@ -98,7 +98,7 @@ export default function ResultsPage() {
                 "px-6 py-3 font-bold uppercase tracking-wide border-4 border-black transition-all duration-200 rounded-none",
                 activeTab === "detailed"
                   ? "bg-black text-white"
-                  : "bg-white text-black hover:bg-gray-100"
+                  : "bg-white text-black hover:bg-accent hover:translate-x-1 hover:translate-y-1 hover:shadow-none shadow-[4px_4px_0_0_#000]"
               )}
             >
               Detailed Analysis
@@ -154,7 +154,7 @@ export default function ResultsPage() {
                   <div key={i} className="border-4 border-black p-6 mb-6 shadow-[4px_4px_0_0_#000]">
                     <div className="flex justify-between items-start mb-4 gap-4">
                       <h3 className="font-bold text-lg">{q.question}</h3>
-                      <div className="border-2 border-black px-3 py-1 font-mono font-bold whitespace-nowrap bg-white">
+                      <div className="border-4 border-black px-3 py-1 font-mono font-bold whitespace-nowrap bg-white">
                         Score: {q.score}/10
                       </div>
                     </div>
@@ -162,7 +162,7 @@ export default function ResultsPage() {
                     <div className="space-y-4">
                       <div>
                         <div className="text-sm font-bold uppercase text-muted-foreground mb-1">Your Answer</div>
-                        <div className="bg-gray-100 p-4 border-2 border-black font-mono text-sm">
+                        <div className="bg-muted/20 p-4 border-4 border-black font-mono text-sm">
                           {q.answer}
                         </div>
                       </div>
