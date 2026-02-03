@@ -87,6 +87,12 @@ export default defineSchema({
     score: v.number(),
     strengths: v.array(v.string()),
     improvements: v.array(v.string()),
+    questions: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string(),
+      feedback: v.string(),
+      score: v.number(),
+    }))),
     adminOverride: v.boolean(),
     overrideBy: v.optional(v.id("users")),
     releasedAt: v.optional(v.number()),

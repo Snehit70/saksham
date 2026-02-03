@@ -67,18 +67,35 @@ INTERVIEW TRANSCRIPT:
 ${history}
 
 TASK:
-Generate a structured feedback summary.
+Generate a structured feedback summary and per-question analysis.
+
+Global Feedback:
 - Score: 1-10 (10 being hired immediately)
 - Summary: 2-3 sentences overview
 - Strengths: 3 bullet points
 - Improvements: 3 bullet points
 
+Per-Question Analysis:
+For each question in the transcript, provide:
+- The exact question text
+- The user's answer
+- Feedback: Critique the answer (validity, depth, clarity)
+- Score: 1-10 for that specific answer
+
 Format response as JSON:
 {
   "score": number,
   "summary": "string",
-  "strengths": ["string", "string", "string"],
-  "improvements": ["string", "string", "string"]
+  "strengths": ["string", ...],
+  "improvements": ["string", ...],
+  "questions": [
+    {
+      "question": "string",
+      "answer": "string",
+      "feedback": "string",
+      "score": number
+    }
+  ]
 }
 `;
 }

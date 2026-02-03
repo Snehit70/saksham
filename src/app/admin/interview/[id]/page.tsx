@@ -24,6 +24,7 @@ export default function AdminInterviewDetail() {
     summary: "",
     strengths: [] as string[],
     improvements: [] as string[],
+    questions: [] as { question: string; answer: string; feedback: string; score: number }[],
   });
   
   const interview = useQuery(api.interviews.get, { id: interviewId });
@@ -120,6 +121,7 @@ export default function AdminInterviewDetail() {
       summary: feedback.summary,
       strengths: feedback.strengths,
       improvements: feedback.improvements,
+      questions: feedback.questions || [],
     });
     setIsEditingFeedback(true);
   };
@@ -133,6 +135,7 @@ export default function AdminInterviewDetail() {
         summary: feedbackForm.summary,
         strengths: feedbackForm.strengths.filter(Boolean),
         improvements: feedbackForm.improvements.filter(Boolean),
+        questions: feedbackForm.questions,
       });
       setSuccessMessage("Feedback updated successfully");
       setErrorMessage("");
@@ -279,6 +282,55 @@ export default function AdminInterviewDetail() {
                       rows={3}
                     />
                   </div>
+                  
+                  {feedbackForm.questions.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-bold uppercase mb-2 border-b-2 border-black pb-1">Per-Question Feedback</h3>
+                      {feedbackForm.questions.map((q, i) => (
+                        <div key={i} className="border-2 border-black p-4 mb-4 bg-gray-50">
+                          <div className="mb-2">
+                            <span className="text-xs font-bold uppercase text-muted-foreground">Question</span>
+                            <p className="text-sm font-mono mt-1">{q.question}</p>
+                          </div>
+                          <div className="mb-4">
+                            <span className="text-xs font-bold uppercase text-muted-foreground">Answer</span>
+                            <p className="text-sm font-mono mt-1 whitespace-pre-wrap">{q.answer}</p>
+                          </div>
+                          <div className="grid grid-cols-12 gap-4">
+                            <div className="col-span-3">
+                              <label className="text-xs font-bold uppercase mb-1 block">Score</label>
+                              <input
+                                type="number"
+                                min="1"
+                                max="10"
+                                value={q.score}
+                                onChange={(e) => {
+                                  const newQuestions = [...feedbackForm.questions];
+                                  newQuestions[i] = { ...newQuestions[i], score: parseInt(e.target.value) || 0 };
+                                  setFeedbackForm({ ...feedbackForm, questions: newQuestions });
+                                }}
+                                className="w-full border-4 border-black bg-white px-2 py-1 font-mono rounded-none"
+                              />
+                            </div>
+                            <div className="col-span-9">
+                              <label className="text-xs font-bold uppercase mb-1 block">Feedback</label>
+                              <textarea
+                                value={q.feedback}
+                                onChange={(e) => {
+                                  const newQuestions = [...feedbackForm.questions];
+                                  newQuestions[i] = { ...newQuestions[i], feedback: e.target.value };
+                                  setFeedbackForm({ ...feedbackForm, questions: newQuestions });
+                                }}
+                                className="w-full border-4 border-black bg-white px-2 py-1 font-mono rounded-none"
+                                rows={2}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="flex space-x-2">
                     <Button onClick={handleSaveFeedback} className="flex-1">
                       <Save className="h-3 w-3 mr-2" /> Save
@@ -314,6 +366,35 @@ export default function AdminInterviewDetail() {
                       ))}
                     </ul>
                   </div>
+
+                  {feedback.questions && feedback.questions.length > 0 && (
+                    <div>
+                      <span className="text-xs font-bold uppercase text-muted-foreground block mb-2">Per-Question Analysis</span>
+                      <div className="space-y-4">
+                        {feedback.questions.map((q, i) => (
+                          <div key={i} className="border-2 border-black p-3 shadow-[4px_4px_0_0_#000]">
+                            <div className="flex justify-between items-start mb-2 border-b-2 border-black pb-2">
+                              <span className="text-xs font-bold uppercase text-muted-foreground">Q{i + 1}</span>
+                              <span className="font-bold text-sm bg-black text-white px-2 py-0.5">Score: {q.score}/10</span>
+                            </div>
+                            <div className="mb-2">
+                              <p className="text-xs font-bold text-muted-foreground mb-1">Question</p>
+                              <p className="text-sm italic mb-2">{q.question}</p>
+                            </div>
+                            <div className="mb-2">
+                              <p className="text-xs font-bold text-muted-foreground mb-1">Answer</p>
+                              <p className="text-sm font-mono bg-gray-100 p-2 mb-2">{q.answer}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-muted-foreground mb-1">Feedback</p>
+                              <p className="text-sm">{q.feedback}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {'adminOverride' in feedback && feedback.adminOverride && (
                     <div className="p-2 border-2 border-black bg-yellow-200 text-black">
                       <span className="text-xs font-bold uppercase">Admin Override</span>
