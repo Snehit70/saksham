@@ -210,6 +210,28 @@ function getNextCategory(
 
 **Settings Snapshot**: Interview stores settings at creation time, so changing global settings doesn't affect in-progress interviews.
 
+### Performance Best Practices
+
+**Bundle Size Optimization**:
+- Use `optimizePackageImports` in `next.config.ts` for large libraries like `lucide-react`, `date-fns`, `@radix-ui/react-*`.
+- This avoids barrel file overhead without changing import syntax.
+
+**Waterfall Elimination**:
+- Run independent async operations in parallel using `Promise.all()`.
+- Especially in Convex actions where multiple queries/mutations don't depend on each other.
+
+```typescript
+// BAD
+const user = await ctx.runQuery(api.users.get, { id });
+const posts = await ctx.runQuery(api.posts.list, { userId: id });
+
+// GOOD (if independent)
+const [user, posts] = await Promise.all([
+  ctx.runQuery(api.users.get, { id }),
+  ctx.runQuery(api.posts.list, { userId: id })
+]);
+```
+
 ## Neo-Brutalist Design Rules (MANDATORY)
 
 ### ALWAYS

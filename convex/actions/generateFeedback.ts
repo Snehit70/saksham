@@ -11,10 +11,13 @@ import { generateFeedbackPrompt, InterviewContext } from "../../src/lib/prompts"
 export const generateAnalysis = action({
   args: { interviewId: v.id("interviews") },
   handler: async (ctx, args) => {
-    const interview = await ctx.runQuery(api.interviews.get, { id: args.interviewId });
+    const [interview, messages] = await Promise.all([
+      ctx.runQuery(api.interviews.get, { id: args.interviewId }),
+      ctx.runQuery(api.messages.list, { interviewId: args.interviewId }),
+    ]);
+
     if (!interview) throw new Error("Interview not found");
 
-    const messages = await ctx.runQuery(api.messages.list, { interviewId: args.interviewId });
     const resume = await ctx.runQuery(api.resumes.get, { id: interview.resumeId });
     if (!resume) throw new Error("Resume not found");
 
@@ -66,15 +69,17 @@ export const generateAnalysis = action({
 export const forceCompleteWithFeedback = action({
   args: { interviewId: v.id("interviews") },
   handler: async (ctx, args) => {
-    const interview = await ctx.runQuery(api.interviews.get, { id: args.interviewId });
+    const [interview, messages] = await Promise.all([
+      ctx.runQuery(api.interviews.get, { id: args.interviewId }),
+      ctx.runQuery(api.messages.list, { interviewId: args.interviewId }),
+    ]);
+
     if (!interview) throw new Error("Interview not found");
 
     if (interview.status !== "paused") {
       throw new Error("Can only force complete from paused state");
     }
 
-    const messages = await ctx.runQuery(api.messages.list, { interviewId: args.interviewId });
-    
     const userMessageCount = messages.filter((m) => m.role === "user").length;
     const MIN_QUESTIONS = 3;
     

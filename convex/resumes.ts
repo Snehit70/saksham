@@ -12,18 +12,20 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const { user } = await requireAuth(ctx);
     
-    const resumeId = await ctx.db.insert("resumes", {
-      userId: user._id,
-      storageId: args.storageId,
-      extractedText: "",
-      skills: [],
-      experience: [],
-      education: [],
-      confirmed: false,
-      parsedAt: Date.now(),
-    });
+    const [resumeId, url] = await Promise.all([
+      ctx.db.insert("resumes", {
+        userId: user._id,
+        storageId: args.storageId,
+        extractedText: "",
+        skills: [],
+        experience: [],
+        education: [],
+        confirmed: false,
+        parsedAt: Date.now(),
+      }),
+      ctx.storage.getUrl(args.storageId),
+    ]);
     
-    const url = await ctx.storage.getUrl(args.storageId);
     return { resumeId, url };
   },
 });

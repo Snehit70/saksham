@@ -20,7 +20,7 @@ export default defineSchema({
       phone: v.string(),
       location: v.optional(v.string()),
       linkedin: v.optional(v.string()),
-      github: v.optional(v.array(v.string())),
+      github: v.optional(v.union(v.string(), v.array(v.string()))),
     })),
     skills: v.array(v.string()),
     experience: v.array(v.string()),
