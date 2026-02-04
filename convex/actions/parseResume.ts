@@ -70,12 +70,11 @@ const emptyResumeStructure = {
 function isValidGitHubUsername(username: string): boolean {
   if (username.length < 1 || username.length > 39) return false;
   
+  // GitHub usernames may only contain alphanumeric characters or hyphens
   if (!/^[a-z0-9-]+$/i.test(username)) return false;
-  if (/^-|-$/.test(username)) return false;
-  if (!/[a-z]/i.test(username)) return false;
   
-  const digitCount = (username.match(/\d/g) || []).length;
-  if (digitCount / username.length > 0.8) return false;
+  // Cannot start or end with a hyphen
+  if (/^-|-$/.test(username)) return false;
   
   return true;
 }
@@ -130,9 +129,16 @@ Return valid JSON matching the schema.`,
       const aiExtractedAccounts = object.personalInfo?.github || [];
       
       const allAccounts = [...aiExtractedAccounts, ...regexExtractedAccounts];
-      const uniqueAccounts = Array.from(
-        new Set(allAccounts.map(url => url.toLowerCase().replace(/\/$/, '')))
-      );
+      
+      const uniqueAccounts = Array.from(new Set(
+        allAccounts.map(url => {
+          let clean = url.trim().replace(/\/$/, '');
+          if (!/^https?:\/\//i.test(clean)) {
+            clean = `https://${clean}`;
+          }
+          return clean.toLowerCase();
+        })
+      ));
 
       return {
         ...object,
