@@ -183,6 +183,16 @@ useEffect(() => {
 - This ensures admin monitor and user interface display messages in the correct sequence
 - Note: Without the timestamp in the index, ordering would fall back to `_creationTime` which can be unreliable
 
+**Critical: Race Condition Prevention**:
+- User messages MUST be saved BEFORE calling `sendMessage()` to trigger AI response
+- If `sendMessage()` is called first, the AI's `onFinish` callback may complete before the user message is saved
+- This causes the AI response to have an earlier timestamp than the user message it's responding to
+- Implementation in ChatInterface.tsx:
+  ```typescript
+  await saveUserMessage({ ... });  // Save user message FIRST
+  await sendMessage({ ... });      // Then trigger AI
+  ```
+
 ### Category Progression
 
 - **Admin-Configurable**: Question counts set by admin (default: 2/4/4, total 10)
