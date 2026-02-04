@@ -3,6 +3,7 @@
 import { useMutation, useAction, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import ResumeUpload from "@/components/resume/ResumeUpload";
 import ResumePreviewStructured, { StructuredResumeData } from "@/components/resume/ResumePreviewStructured";
 import { useState } from "react";
@@ -25,6 +26,12 @@ export default function LandingPage() {
   const currentUser = useQuery(api.users.getUser);
   
   const router = useRouter();
+
+  useEffect(() => {
+    if (currentUser?.role === "admin") {
+      router.push("/admin");
+    }
+  }, [currentUser?.role, router]);
 
   const handleUpload = async (file: File) => {
     setIsProcessing(true);
@@ -105,9 +112,11 @@ export default function LandingPage() {
         <div className="flex items-center gap-6">
           <SignedIn>
             <nav className="flex gap-6">
-              <Link href="/history" className="font-mono font-bold hover:text-primary">
-                History
-              </Link>
+              {currentUser?.role !== "admin" && (
+                <Link href="/history" className="font-mono font-bold hover:text-primary">
+                  History
+                </Link>
+              )}
               {currentUser?.role === "admin" && (
                 <Link href="/admin" className="font-mono font-bold hover:text-primary">
                   Admin
