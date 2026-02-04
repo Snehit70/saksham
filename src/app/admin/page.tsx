@@ -54,7 +54,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold flex items-center gap-2">
-              <CheckCircle className="h-6 w-6 text-green-500" />
+              <CheckCircle className="h-6 w-6 text-primary" />
               {stats.completed}
             </div>
           </CardContent>
@@ -68,7 +68,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold flex items-center gap-2">
-              <PlayCircle className="h-6 w-6 text-blue-500" />
+              <PlayCircle className="h-6 w-6 text-primary" />
               {stats.inProgress}
             </div>
           </CardContent>
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold flex items-center gap-2">
-              <MessageSquare className="h-6 w-6 text-yellow-500" />
+              <MessageSquare className="h-6 w-6 text-accent" />
               {stats.feedback}
             </div>
           </CardContent>
@@ -114,11 +114,11 @@ export default function AdminDashboard() {
             
             <CardContent className="pt-4 flex-1 flex flex-col justify-between gap-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div className="p-2 border-2 border-black/10 bg-background">
+                <div className="p-2 border-4 border-black bg-background">
                   <span className="block text-xs text-muted-foreground uppercase font-bold">Category</span>
                   <span className="font-mono">{interview.currentCategory || "N/A"}</span>
                 </div>
-                <div className="p-2 border-2 border-black/10 bg-background">
+                <div className="p-2 border-4 border-black bg-background">
                   <span className="block text-xs text-muted-foreground uppercase font-bold">Questions</span>
                   <span className="font-mono">{interview.questionCount}</span>
                 </div>
