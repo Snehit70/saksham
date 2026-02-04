@@ -68,9 +68,10 @@ const emptyResumeStructure = {
 };
 
 function isValidGitHubUsername(username: string): boolean {
-  if (username.length < 3 || username.length > 39) return false;
+  if (username.length < 1 || username.length > 39) return false;
   
-  if (/^\d+$/.test(username)) return false;
+  if (!/^[a-z0-9-]+$/i.test(username)) return false;
+  if (/^-|-$/.test(username)) return false;
   if (!/[a-z]/i.test(username)) return false;
   
   const digitCount = (username.match(/\d/g) || []).length;
@@ -117,11 +118,9 @@ For each field:
 - projects: Array of objects with name, description, and optional technologies array
 
 IMPORTANT for github field:
-- Extract GitHub usernames even if they are not full URLs (e.g., "GitHub: username") and convert them to "https://github.com/username"
-- DO NOT extract student IDs, roll numbers, or numeric identifiers that appear near "github" text
-- Valid GitHub usernames contain letters, not just numbers
-- Ignore patterns that look like IDs (e.g. "22f2000147" or purely numeric strings)
-- Return empty array if no valid GitHub accounts found
+- Extract all GitHub profile URLs found (e.g. github.com/username)
+- If just a username is found (e.g. "GitHub: username"), convert to full URL
+- Return array of strings
 
 Return valid JSON matching the schema.`,
         prompt: `Parse this resume:\n\n${args.extractedText}`,
