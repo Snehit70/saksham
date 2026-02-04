@@ -81,7 +81,7 @@ export const enrichGitHubProjects = internalAction({
       console.warn("GITHUB_TOKEN not set, skipping enrichment");
       await ctx.runMutation(internal.resumes.updateEnrichmentStatus, {
         resumeId: args.resumeId,
-        status: "failed",
+        status: "skipped",
       });
       return;
     }
@@ -118,7 +118,6 @@ export const enrichGitHubProjects = internalAction({
         });
 
         for (const repo of repos) {
-          // Skip forks
           if (repo.fork) continue;
 
           const project: GitHubProject = {
@@ -129,32 +128,24 @@ export const enrichGitHubProjects = internalAction({
             matchedToProject: findBestMatch(repo.name, args.resumeProjects),
           };
 
-          // Fetch README
-          try {
-            const { data: readme } = await octokit.rest.repos.getReadme({
+          const [readmeResult, languagesResult] = await Promise.all([
+            octokit.rest.repos.getReadme({
               owner: username,
               repo: repo.name,
-              headers: {
-                accept: "application/vnd.github.v3.raw",
-              },
-            });
-            
-            if (typeof readme === "string") {
-              project.readme = (readme as string).slice(0, MAX_README_LENGTH);
-            }
-          } catch {
-            // README not found, skip
+              headers: { accept: "application/vnd.github.v3.raw" },
+            }).catch(() => null),
+            octokit.rest.repos.listLanguages({
+              owner: username,
+              repo: repo.name,
+            }).catch(() => null),
+          ]);
+
+          if (readmeResult && typeof readmeResult.data === "string") {
+            project.readme = (readmeResult.data as string).slice(0, MAX_README_LENGTH);
           }
 
-          // Fetch languages
-          try {
-            const { data: languages } = await octokit.rest.repos.listLanguages({
-              owner: username,
-              repo: repo.name,
-            });
-            project.languages = Object.keys(languages);
-          } catch {
-            // Languages not found, skip
+          if (languagesResult) {
+            project.languages = Object.keys(languagesResult.data);
           }
 
           enrichedProjects.push(project);

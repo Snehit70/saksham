@@ -72,7 +72,7 @@ export const updateParsedData = mutation({
       githubEnrichmentStatus: hasGitHub ? "pending" : "skipped",
     });
     
-    if (hasGitHub && args.projects) {
+    if (hasGitHub && args.projects && args.projects.length > 0) {
       await ctx.scheduler.runAfter(0, internal.actions.fetchGitHub.enrichGitHubProjects, {
         resumeId: args.id,
         githubUrls,
