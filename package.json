@@ -19,6 +19,7 @@
     "@ai-sdk/openai-compatible": "^2.0.24",
     "@ai-sdk/react": "^3.0.64",
     "@clerk/nextjs": "^6.37.1",
+    "@octokit/rest": "^22.0.1",
     "@radix-ui/react-progress": "^1.1.8",
     "@radix-ui/react-scroll-area": "^1.2.10",
     "@radix-ui/react-slot": "^1.2.4",

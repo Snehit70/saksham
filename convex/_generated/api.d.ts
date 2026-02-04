@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as actions_fetchGitHub from "../actions/fetchGitHub.js";
 import type * as actions_generateFeedback from "../actions/generateFeedback.js";
 import type * as actions_parseResume from "../actions/parseResume.js";
 import type * as admin from "../admin.js";
@@ -29,6 +30,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "actions/fetchGitHub": typeof actions_fetchGitHub;
   "actions/generateFeedback": typeof actions_generateFeedback;
   "actions/parseResume": typeof actions_parseResume;
   admin: typeof admin;

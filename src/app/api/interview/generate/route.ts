@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     previousQuestions,
     currentCategory: interview.currentCategory,
     questionCount: interview.questionCount,
+    githubProjects: resume.githubProjects,
   };
 
   const systemPrompt = generateQuestionPrompt(context);
