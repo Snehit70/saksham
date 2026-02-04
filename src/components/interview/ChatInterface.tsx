@@ -88,13 +88,13 @@ export default function ChatInterface({ interviewId, initialMessages = [], isCom
     const userMessage = input;
     setInput("");
 
-    await sendMessage({ text: userMessage });
-
     await saveUserMessage({
       interviewId: interviewId as Id<"interviews">,
       role: "user",
       content: userMessage,
     });
+
+    await sendMessage({ text: userMessage });
   };
 
   const isLoading = status === 'submitted' || status === 'streaming';

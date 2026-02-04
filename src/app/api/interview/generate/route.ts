@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const settings = await convex.query(api.interviewSettings.get, { id: interview.settingsId });
   if (!settings) return new Response("Settings not found", { status: 404 });
 
-  if (interview.questionCount >= settings.totalQuestions) {
+  if (interview.questionCount >= settings.totalQuestions || interview.status === "feedback" || interview.status === "completed" || interview.status === "abandoned") {
     return new Response(
       JSON.stringify({ error: "Interview complete", code: "INTERVIEW_COMPLETE" }),
       { status: 400, headers: { "Content-Type": "application/json" } }
