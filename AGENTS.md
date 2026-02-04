@@ -358,9 +358,17 @@ export const structureResume = action({
     // - skills: string[]
     // - projects: [{ name, description, technologies? }]
     
+    // GitHub Account Extraction:
+    // - AI extracts GitHub URLs from structured sections
+    // - Regex post-processing scans entire text for github.com URLs
+    // - Extracts usernames from all formats (profile URLs, repo URLs)
+    // - Deduplicates and merges AI + regex results
+    // - Returns unique GitHub profile URLs in personalInfo.github array
+    
     // Handles edge cases:
     // - Short text (< 100 chars) → Returns empty structure
     // - AI failure → Returns empty structure (graceful degradation)
+    // - Multiple GitHub accounts → All unique accounts extracted
   }
 });
 ```
