@@ -95,7 +95,9 @@ export default defineSchema({
     adminEdited: v.boolean(),
     editedAt: v.optional(v.number()),
     editedBy: v.optional(v.id("users")),
-  }).index("by_interviewId", ["interviewId"]),
+  })
+    .index("by_interviewId", ["interviewId"])
+    .index("by_interviewId_timestamp", ["interviewId", "timestamp"]),
 
   feedback: defineTable({
     interviewId: v.id("interviews"),

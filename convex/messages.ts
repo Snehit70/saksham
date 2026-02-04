@@ -136,7 +136,7 @@ export const list = query({
 
     return await ctx.db
       .query("messages")
-      .withIndex("by_interviewId", (q) => q.eq("interviewId", args.interviewId))
+      .withIndex("by_interviewId_timestamp", (q) => q.eq("interviewId", args.interviewId))
       .order("asc")
       .collect();
   },
