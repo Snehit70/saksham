@@ -67,6 +67,14 @@ const emptyResumeStructure = {
   projects: undefined,
 };
 
+function isValidGitHubUsername(username: string): boolean {
+  if (username.length < 3 || username.length > 39) return false;
+  if (/^\d+$/.test(username)) return false;
+  if (/^\d+[a-z]\d+$/i.test(username)) return false;
+  if (!/[a-z]/i.test(username)) return false;
+  return true;
+}
+
 function extractGitHubUsernames(text: string): string[] {
   const githubRegex = /(?:https?:\/\/)?(?:www\.)?github\.com\/([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)/gi;
   const usernames = new Set<string>();
@@ -75,7 +83,7 @@ function extractGitHubUsernames(text: string): string[] {
   let match;
   while ((match = githubRegex.exec(text)) !== null) {
     const username = match[1].toLowerCase();
-    if (!skipPaths.includes(username)) {
+    if (!skipPaths.includes(username) && isValidGitHubUsername(username)) {
       usernames.add(username);
     }
   }
@@ -98,14 +106,19 @@ export const structureResume = action({
         system: `You are a resume parser. Extract structured information from the resume text provided.
 
 For each field:
-- personalInfo: Extract name, email, phone. Optional: location, linkedin URL, github URLs (array of ALL GitHub profile URLs found)
+- personalInfo: Extract name, email, phone. Optional: location, linkedin URL, github URLs (array of valid GitHub account URLs only)
 - education: Array of strings, each entry should be "Degree - Institution (Year)" format
 - experience: Array of strings, each entry should be "Role @ Company (Duration) - Brief description"
 - skills: Array of technical skills only (programming languages, frameworks, tools)
 - projects: Array of objects with name, description, and optional technologies array
 
-If information is missing or unclear, omit that field or use empty arrays.
-For github field: Extract ALL GitHub profile URLs as an array. Return empty array if none found.
+IMPORTANT for github field:
+- Only extract actual GitHub account URLs (e.g., github.com/username)
+- DO NOT extract student IDs, roll numbers, or numeric identifiers that appear near "github" text
+- Valid GitHub usernames contain letters, not just numbers
+- Ignore patterns like "22f2000147" or purely numeric strings
+- Return empty array if no valid GitHub accounts found
+
 Return valid JSON matching the schema.`,
         prompt: `Parse this resume:\n\n${args.extractedText}`,
       });
