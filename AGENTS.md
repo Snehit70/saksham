@@ -178,8 +178,10 @@ useEffect(() => {
 - `useEffect` detects new Convex messages and syncs to `useChat` state
 
 **Message Ordering**:
-- Messages are queried with `.order("asc")` to guarantee chronological order by timestamp
+- Messages use compound index `by_interviewId_timestamp` for proper chronological ordering
+- Query uses `.withIndex("by_interviewId_timestamp").order("asc")` to guarantee order by explicit timestamp field
 - This ensures admin monitor and user interface display messages in the correct sequence
+- Note: Without the timestamp in the index, ordering would fall back to `_creationTime` which can be unreliable
 
 ### Category Progression
 
