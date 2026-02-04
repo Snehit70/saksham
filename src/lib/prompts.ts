@@ -1,3 +1,13 @@
+export interface GitHubProject {
+  repoName: string;
+  description?: string;
+  readme?: string;
+  languages?: string[];
+  stars?: number;
+  url: string;
+  matchedToProject?: string;
+}
+
 export interface InterviewContext {
   resumeText: string;
   previousQuestions: {
@@ -7,6 +17,7 @@ export interface InterviewContext {
   }[];
   currentCategory: string;
   questionCount: number;
+  githubProjects?: GitHubProject[];
 }
 
 export const SYSTEM_PROMPT = `
@@ -27,18 +38,44 @@ Categories:
 3. Behavioral: STAR method scenarios, soft skills, culture fit
 `;
 
+function formatGitHubContext(projects: GitHubProject[]): string {
+  if (!projects || projects.length === 0) return "";
+  
+  const projectDetails = projects
+    .slice(0, 5)
+    .map(p => {
+      let detail = `**${p.repoName}** (${p.url})`;
+      if (p.stars && p.stars > 0) detail += ` - ${p.stars} stars`;
+      if (p.languages?.length) detail += `\nLanguages: ${p.languages.join(", ")}`;
+      if (p.description) detail += `\nDescription: ${p.description}`;
+      if (p.readme) detail += `\nREADME excerpt: ${p.readme.slice(0, 500)}...`;
+      if (p.matchedToProject) detail += `\n(Matches resume project: "${p.matchedToProject}")`;
+      return detail;
+    })
+    .join("\n\n");
+
+  return `
+GITHUB PROJECT DETAILS:
+The candidate has the following GitHub repositories. Use this information to ask more specific, insightful questions about their projects, implementation choices, and technical decisions.
+
+${projectDetails}
+`;
+}
+
 export function generateQuestionPrompt(context: InterviewContext): string {
-  const { resumeText, previousQuestions, currentCategory, questionCount } = context;
+  const { resumeText, previousQuestions, currentCategory, questionCount, githubProjects } = context;
 
   const history = previousQuestions
     .map((q, i) => `Q${i + 1} (${q.category}): ${q.question}\nA: ${q.answer}`)
     .join("\n\n");
 
+  const githubContext = formatGitHubContext(githubProjects || []);
+
   return `${SYSTEM_PROMPT}
 
 RESUME CONTEXT:
 ${resumeText.slice(0, 3000)}... (truncated)
-
+${githubContext}
 INTERVIEW HISTORY:
 ${history}
 

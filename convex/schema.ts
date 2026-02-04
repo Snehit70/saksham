@@ -30,6 +30,22 @@ export default defineSchema({
       description: v.string(),
       technologies: v.optional(v.array(v.string())),
     }))),
+    githubProjects: v.optional(v.array(v.object({
+      repoName: v.string(),
+      description: v.optional(v.string()),
+      readme: v.optional(v.string()),
+      languages: v.optional(v.array(v.string())),
+      stars: v.optional(v.number()),
+      url: v.string(),
+      matchedToProject: v.optional(v.string()),
+    }))),
+    githubEnrichmentStatus: v.optional(v.union(
+      v.literal("pending"),
+      v.literal("in_progress"),
+      v.literal("completed"),
+      v.literal("failed"),
+      v.literal("skipped")
+    )),
     confirmed: v.boolean(),
     parsedAt: v.number(),
   }).index("by_userId", ["userId"]),

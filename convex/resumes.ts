@@ -1,4 +1,5 @@
-import { mutation, query } from "./_generated/server";
+import { mutation, query, internalMutation, internalQuery } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { requireAuth } from "./auth";
 
@@ -57,6 +58,9 @@ export const updateParsedData = mutation({
     
     if (!resume || resume.userId !== user._id) throw new Error("Unauthorized");
     
+    const githubUrls = args.personalInfo?.github || [];
+    const hasGitHub = githubUrls.length > 0;
+    
     await ctx.db.patch(args.id, {
       extractedText: args.extractedText,
       personalInfo: args.personalInfo,
@@ -65,7 +69,16 @@ export const updateParsedData = mutation({
       education: args.education,
       projects: args.projects,
       confirmed: true,
+      githubEnrichmentStatus: hasGitHub ? "pending" : "skipped",
     });
+    
+    if (hasGitHub && args.projects && args.projects.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.actions.fetchGitHub.enrichGitHubProjects, {
+        resumeId: args.id,
+        githubUrls,
+        resumeProjects: args.projects.map(p => ({ name: p.name, description: p.description })),
+      });
+    }
     
     try {
       await ctx.storage.delete(resume.storageId);
@@ -92,5 +105,51 @@ export const getFileUrl = query({
   args: { storageId: v.string() },
   handler: async (ctx, args) => {
     return await ctx.storage.getUrl(args.storageId);
+  },
+});
+
+export const updateEnrichmentStatus = internalMutation({
+  args: {
+    resumeId: v.id("resumes"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("in_progress"),
+      v.literal("completed"),
+      v.literal("failed"),
+      v.literal("skipped")
+    ),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.resumeId, {
+      githubEnrichmentStatus: args.status,
+    });
+  },
+});
+
+export const saveGitHubProjects = internalMutation({
+  args: {
+    resumeId: v.id("resumes"),
+    projects: v.array(v.object({
+      repoName: v.string(),
+      description: v.optional(v.string()),
+      readme: v.optional(v.string()),
+      languages: v.optional(v.array(v.string())),
+      stars: v.optional(v.number()),
+      url: v.string(),
+      matchedToProject: v.optional(v.string()),
+    })),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.resumeId, {
+      githubProjects: args.projects,
+      githubEnrichmentStatus: "completed",
+    });
+  },
+});
+
+export const getResumeInternal = internalQuery({
+  args: { resumeId: v.id("resumes") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.resumeId);
   },
 });
