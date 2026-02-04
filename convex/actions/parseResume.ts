@@ -67,6 +67,22 @@ const emptyResumeStructure = {
   projects: undefined,
 };
 
+function extractGitHubUsernames(text: string): string[] {
+  const githubRegex = /(?:https?:\/\/)?(?:www\.)?github\.com\/([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)/gi;
+  const usernames = new Set<string>();
+  const skipPaths = ['features', 'pricing', 'about', 'blog', 'explore', 'topics', 'collections', 'events', 'sponsors', 'customer-stories', 'security', 'enterprise', 'team'];
+  
+  let match;
+  while ((match = githubRegex.exec(text)) !== null) {
+    const username = match[1].toLowerCase();
+    if (!skipPaths.includes(username)) {
+      usernames.add(username);
+    }
+  }
+  
+  return Array.from(usernames).map(username => `https://github.com/${username}`);
+}
+
 export const structureResume = action({
   args: { extractedText: v.string() },
   handler: async (ctx, args) => {
@@ -94,7 +110,21 @@ Return valid JSON matching the schema.`,
         prompt: `Parse this resume:\n\n${args.extractedText}`,
       });
 
-      return object;
+      const regexExtractedAccounts = extractGitHubUsernames(args.extractedText);
+      const aiExtractedAccounts = object.personalInfo?.github || [];
+      
+      const allAccounts = [...aiExtractedAccounts, ...regexExtractedAccounts];
+      const uniqueAccounts = Array.from(
+        new Set(allAccounts.map(url => url.toLowerCase().replace(/\/$/, '')))
+      );
+
+      return {
+        ...object,
+        personalInfo: object.personalInfo ? {
+          ...object.personalInfo,
+          github: uniqueAccounts.length > 0 ? uniqueAccounts : undefined,
+        } : undefined,
+      };
     } catch (error) {
       console.error("AI parsing error:", error);
       return emptyResumeStructure;
