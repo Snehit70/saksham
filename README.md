@@ -60,3 +60,6 @@ AI-driven interview practice platform with real-time feedback and admin oversigh
 - **AI Interview**: 3 rounds (Intro, Technical, Behavioral) with dynamic question generation.
 - **Admin Monitor**: Real-time view, stop/resume, force complete.
 - **Feedback**: AI-generated summary, strengths, improvements (Admin review queue).
+
+
+> Project uses Gemini 3 API to handle the resume parsing and interview analysis + validation
