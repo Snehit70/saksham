@@ -53,7 +53,7 @@ export default function InterviewPage() {
 
   if ((interview.status as string) === "ready") {
     return (
-      <div className="container mx-auto py-8">
+      <div className="ready-layout-drill">
         <WelcomeScreen
           userName={resume?.personalInfo?.name}
           totalQuestions={settings.totalQuestions}
@@ -65,25 +65,20 @@ export default function InterviewPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 space-y-6">
-      <div className="flex justify-between items-center">
-        <InterviewProgress 
+    <div className="interview-fullscreen">
+      <div className="interview-topbar">
+        <InterviewProgress
           currentQuestion={interview.questionCount}
           totalQuestions={settings.totalQuestions}
           category={interview.currentCategory}
         />
         {interview.status === "in_progress" && (
-          <Button 
-            variant="destructive" 
-            onClick={() => setShowExitConfirm(true)}
-            disabled={isExiting}
-          >
+          <Button variant="destructive" onClick={() => setShowExitConfirm(true)} disabled={isExiting}>
             <LogOut className="h-4 w-4 mr-2" />
             Exit Interview
           </Button>
         )}
       </div>
-
       {showExitConfirm && (
         <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
           <div className="border-4 border-black bg-background p-6 shadow-[8px_8px_0_0_#000] max-w-md">
@@ -92,29 +87,18 @@ export default function InterviewPage() {
               Your progress will be lost and this interview will be marked as abandoned. This action cannot be undone.
             </p>
             <div className="flex gap-4">
-              <Button 
-                variant="outline" 
-                onClick={() => setShowExitConfirm(false)}
-                disabled={isExiting}
-                className="flex-1"
-              >
+              <Button variant="outline" onClick={() => setShowExitConfirm(false)} disabled={isExiting} className="flex-1">
                 Cancel
               </Button>
-              <Button 
-                variant="destructive" 
-                onClick={handleExit}
-                disabled={isExiting}
-                className="flex-1"
-              >
+              <Button variant="destructive" onClick={handleExit} disabled={isExiting} className="flex-1">
                 {isExiting ? "Exiting..." : "Yes, Exit"}
               </Button>
             </div>
           </div>
         </div>
       )}
-
-      <ChatInterface 
-        interviewId={interviewId} 
+      <ChatInterface
+        interviewId={interviewId}
         initialMessages={messages || []}
         isComplete={interview.status === "feedback" || interview.status === "completed"}
       />
