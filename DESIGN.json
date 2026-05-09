@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-05-08T08:17:27+05:30",
+  "title": "Design System: Saksham",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#FFFEF0",
+        "usage": "Default page, card, input, and popover background."
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Black Ink",
+        "canonical": "#000000",
+        "usage": "Text, borders, structural rules, and shadows."
+      },
+      "primary-orange": {
+        "role": "primary",
+        "displayName": "Interview Orange",
+        "canonical": "#FF5C00",
+        "usage": "Primary actions and forward-motion highlights."
+      },
+      "electric-blue": {
+        "role": "secondary",
+        "displayName": "Electric Coaching Blue",
+        "canonical": "#3300FF",
+        "usage": "Secondary actions, admin/status emphasis, and informational signals."
+      },
+      "signal-yellow": {
+        "role": "tertiary",
+        "displayName": "Signal Sheet Yellow",
+        "canonical": "#FFEE00",
+        "usage": "Callouts, badges, and marked-note emphasis."
+      },
+      "destructive-red": {
+        "role": "danger",
+        "displayName": "Hard Stop Red",
+        "canonical": "#FF0000",
+        "usage": "Errors and destructive actions only."
+      },
+      "muted-concrete": {
+        "role": "neutral",
+        "displayName": "Concrete Muted",
+        "canonical": "#E5E5E5",
+        "usage": "Disabled and inactive surfaces."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Brand-scale landing statements and rare hero type."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and major workflow state headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Cards, panels, and section labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Resume data, transcripts, instructions, and dense workflow copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, badges, navigation, and status labels."
+      }
+    },
+    "elevation": {
+      "control": "4px 4px 0 0 #000000",
+      "controlHover": "2px 2px 0 0 #000000",
+      "panel": "8px 8px 0 0 #000000",
+      "heroPrompt": "12px 12px 0 0 #000000"
+    },
+    "motion": {
+      "buttonHover": {
+        "transform": "translate(2px, 2px)",
+        "duration": "100ms",
+        "easing": "ease-out"
+      },
+      "buttonActive": {
+        "transform": "translate(4px, 4px)",
+        "duration": "100ms",
+        "easing": "ease-out"
+      }
+    },
+    "componentSnippets": {
+      "buttonPrimary": {
+        "className": "border-4 border-black bg-primary text-black font-bold uppercase tracking-wide px-6 py-3 shadow-[4px_4px_0_0_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none rounded-none"
+      },
+      "card": {
+        "className": "bg-background text-black border-4 border-black shadow-[8px_8px_0_0_#000] rounded-none p-6"
+      },
+      "input": {
+        "className": "h-12 w-full border-4 border-black bg-background px-4 py-3 font-mono rounded-none focus-visible:outline-none focus-visible:ring-2"
+      },
+      "badge": {
+        "className": "inline-flex items-center rounded-none border-2 border-black px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide shadow-[2px_2px_0_0_#000]"
+      }
+    },
+    "rules": {
+      "northStar": "The Interview Drill Sheet",
+      "dos": [
+        "Use zero radius on all UI.",
+        "Use black borders and hard offset shadows for structure.",
+        "Use solid signal colors only.",
+        "Keep workflow content direct, dense, and legible."
+      ],
+      "donts": [
+        "No rounded corners.",
+        "No gradients or gradient text.",
+        "No blur, glassmorphism, or soft shadows.",
+        "No thin borders for interactive controls.",
+        "No generic gray SaaS palettes."
+      ]
+    }
+  }
+}
