@@ -110,12 +110,10 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
             <div className="processing-feed" role="status" aria-live="polite">
               <div className="feed-header">
                 <span>Building interview</span>
-                <span className="feed-stamp" aria-hidden="true">LIVE</span>
+                <span className="feed-dot" aria-hidden="true" />
               </div>
-              <div className="feed-press" aria-hidden="true">
-                <span className="feed-sheet feed-sheet-one" />
-                <span className="feed-sheet feed-sheet-two" />
-                <span className="feed-sheet feed-sheet-three" />
+              <div className="feed-track" aria-hidden="true">
+                <div className="feed-fill" />
               </div>
               <div className="feed-steps">
                 <span className="feed-step">&gt; Parsing PDF text</span>
