@@ -10,6 +10,9 @@ export interface GitHubProject {
   matchedToProject?: string;
 }
 
+export type InterviewCategory = "intro" | "technical" | "behavioral";
+export type PromptCategory = InterviewCategory | "feedback";
+
 export interface InterviewContext {
   resumeText: string;
   previousQuestions: {
@@ -17,7 +20,7 @@ export interface InterviewContext {
     answer: string;
     category: string;
   }[];
-  currentCategory: string;
+  currentCategory: PromptCategory;
   questionCount: number;
   githubProjects?: GitHubProject[];
 }
@@ -46,15 +49,21 @@ Question rules:
 `;
 
 const CATEGORY_KEYS = ["intro", "technical", "behavioral"] as const;
-type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
-function getCategoryGuidance(category: string): string {
-  const key = CATEGORY_KEYS.includes(category as CategoryKey)
-    ? (category as CategoryKey)
-    : "intro";
-  const config = PROMPT_CONFIG.categories[key];
+function assertInterviewCategory(category: PromptCategory): InterviewCategory {
+  if (CATEGORY_KEYS.includes(category as InterviewCategory)) {
+    return category as InterviewCategory;
+  }
 
-  return `${key}: ${config.description}
+  throw new Error(
+    `Cannot generate interview question for category: ${category}`,
+  );
+}
+
+function getCategoryGuidance(category: InterviewCategory): string {
+  const config = PROMPT_CONFIG.categories[category];
+
+  return `${category}: ${config.description}
 Focus:
 ${config.focus.map((item) => `- ${item}`).join("\n")}`;
 }
@@ -72,16 +81,18 @@ function formatResumeContext(resumeText: string): string {
 
 function formatGitHubContext(projects: GitHubProject[]): string {
   if (!projects || projects.length === 0) return "";
-  
+
   const projectDetails = projects
     .slice(0, 5)
-    .map(p => {
+    .map((p) => {
       let detail = `**${p.repoName}** (${p.url})`;
       if (p.stars && p.stars > 0) detail += ` - ${p.stars} stars`;
-      if (p.languages?.length) detail += `\nLanguages: ${p.languages.join(", ")}`;
+      if (p.languages?.length)
+        detail += `\nLanguages: ${p.languages.join(", ")}`;
       if (p.description) detail += `\nDescription: ${p.description}`;
       if (p.readme) detail += `\nREADME excerpt: ${p.readme.slice(0, 500)}...`;
-      if (p.matchedToProject) detail += `\n(Matches resume project: "${p.matchedToProject}")`;
+      if (p.matchedToProject)
+        detail += `\n(Matches resume project: "${p.matchedToProject}")`;
       return detail;
     })
     .join("\n\n");
@@ -95,7 +106,13 @@ ${projectDetails}
 }
 
 export function generateQuestionPrompt(context: InterviewContext): string {
-  const { resumeText, previousQuestions, currentCategory, questionCount, githubProjects } = context;
+  const {
+    resumeText,
+    previousQuestions,
+    currentCategory,
+    questionCount,
+    githubProjects,
+  } = context;
 
   const history = previousQuestions
     .slice(-PROMPT_CONFIG.limits.maxHistoryQuestions)
@@ -103,7 +120,8 @@ export function generateQuestionPrompt(context: InterviewContext): string {
     .join("\n\n");
 
   const githubContext = formatGitHubContext(githubProjects || []);
-  const categoryGuidance = getCategoryGuidance(currentCategory);
+  const interviewCategory = assertInterviewCategory(currentCategory);
+  const categoryGuidance = getCategoryGuidance(interviewCategory);
   const isFirstQuestion = questionCount === 0;
 
   return `${SYSTEM_PROMPT}
@@ -123,9 +141,11 @@ ${categoryGuidance}
 
 TASK:
 Generate the next interview question.
-- ${isFirstQuestion
-    ? "This is the first question. Start with a resume-aware opener that feels like you have already read the resume. Do not ask for a generic introduction or full resume walkthrough."
-    : "Use the prior answer to decide whether to probe deeper or move to the next useful signal."}
+- ${
+    isFirstQuestion
+      ? "This is the first question. Start with a resume-aware opener that feels like you have already read the resume. Do not ask for a generic introduction or full resume walkthrough."
+      : "Use the prior answer to decide whether to probe deeper or move to the next useful signal."
+  }
 - In intro, prefer grounded openers about recent work, day-to-day engineering, ownership, or a specific resume claim.
 - In technical, ask about decisions, constraints, debugging, testing, scale, architecture, or tradeoffs from resume projects.
 - In behavioral, ask for a concrete situation that reveals judgment, collaboration, accountability, or learning.
