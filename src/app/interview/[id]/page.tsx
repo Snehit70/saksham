@@ -17,10 +17,16 @@ export default function InterviewPage() {
   const interviewId = params.id as Id<"interviews">;
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
-  
+
   const interview = useQuery(api.interviews.get, { id: interviewId });
-  const settings = useQuery(api.interviewSettings.get, interview?.settingsId ? { id: interview.settingsId } : "skip");
-  const resume = useQuery(api.resumes.get, interview?.resumeId ? { id: interview.resumeId } : "skip");
+  const settings = useQuery(
+    api.interviewSettings.get,
+    interview?.settingsId ? { id: interview.settingsId } : "skip",
+  );
+  const resume = useQuery(
+    api.resumes.get,
+    interview?.resumeId ? { id: interview.resumeId } : "skip",
+  );
   const messages = useQuery(api.messages.list, { interviewId });
   const transitionState = useMutation(api.interviews.transitionState);
 
@@ -60,8 +66,9 @@ export default function InterviewPage() {
 
   if ((interview.status as string) === "ready") {
     return (
-      <div className="ready-layout-drill">
+      <div className="interview-ready-shell">
         <WelcomeScreen
+          variant="drill"
           userName={resume?.personalInfo?.name}
           totalQuestions={settings.totalQuestions}
           categoryDistribution={settings.categoryDistribution}
@@ -80,7 +87,11 @@ export default function InterviewPage() {
           category={interview.currentCategory}
         />
         {interview.status === "in_progress" && (
-          <Button variant="destructive" onClick={() => setShowExitConfirm(true)} disabled={isExiting}>
+          <Button
+            variant="destructive"
+            onClick={() => setShowExitConfirm(true)}
+            disabled={isExiting}
+          >
             <LogOut className="h-4 w-4 mr-2" />
             Exit Interview
           </Button>
@@ -89,15 +100,28 @@ export default function InterviewPage() {
       {showExitConfirm && (
         <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
           <div className="border-4 border-black bg-background p-6 shadow-[8px_8px_0_0_#000] max-w-md">
-            <h2 className="font-bold uppercase text-xl mb-4">Exit Interview?</h2>
+            <h2 className="font-bold uppercase text-xl mb-4">
+              Exit Interview?
+            </h2>
             <p className="font-mono text-sm mb-6">
-              Your progress will be lost and this interview will be marked as abandoned. This action cannot be undone.
+              Your progress will be lost and this interview will be marked as
+              abandoned. This action cannot be undone.
             </p>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setShowExitConfirm(false)} disabled={isExiting} className="flex-1">
+              <Button
+                variant="outline"
+                onClick={() => setShowExitConfirm(false)}
+                disabled={isExiting}
+                className="flex-1"
+              >
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={handleExit} disabled={isExiting} className="flex-1">
+              <Button
+                variant="destructive"
+                onClick={handleExit}
+                disabled={isExiting}
+                className="flex-1"
+              >
                 {isExiting ? "Exiting..." : "Yes, Exit"}
               </Button>
             </div>
@@ -107,7 +131,9 @@ export default function InterviewPage() {
       <ChatInterface
         interviewId={interviewId}
         initialMessages={messages || []}
-        isComplete={interview.status === "feedback" || interview.status === "completed"}
+        isComplete={
+          interview.status === "feedback" || interview.status === "completed"
+        }
       />
     </div>
   );

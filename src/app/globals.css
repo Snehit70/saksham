@@ -2,14 +2,14 @@
 
 :root {
   color-scheme: light;
-  --background: #FFFEF0;
+  --background: #fffef0;
   --foreground: #000000;
-  --primary: #FF5C00;
-  --secondary: #3300FF;
-  --accent: #FFEE00;
-  --muted: #E0E0E0;
+  --primary: #ff5c00;
+  --secondary: #3300ff;
+  --accent: #ffee00;
+  --muted: #e0e0e0;
   --muted-foreground: #666666;
-  --destructive: #FF0000;
+  --destructive: #ff0000;
   --border: #000000;
 }
 
@@ -39,7 +39,7 @@ body {
   gap: 16px;
   padding: 24px;
   border: 4px solid #000000;
-  background: #FFFEF0;
+  background: #fffef0;
   box-shadow: 8px 8px 0 0 #000000;
 }
 
@@ -51,7 +51,7 @@ body {
   background:
     linear-gradient(#000000 0 0) 16px 16px / 72px 4px no-repeat,
     linear-gradient(#000000 0 0) 16px 34px / 50px 4px no-repeat,
-    #FFEE00;
+    #ffee00;
   overflow: hidden;
 }
 
@@ -61,13 +61,14 @@ body {
   right: 8px;
   bottom: 8px;
   border: 3px solid #000000;
-  background: #FF5C00;
+  background: #ff5c00;
   padding: 3px 6px;
   font-family: var(--font-space-mono), monospace;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0;
-  animation: interview-loader-stamp 1100ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: interview-loader-stamp 1100ms cubic-bezier(0.16, 1, 0.3, 1)
+    infinite;
 }
 
 .interview-page-loader-mark span {
@@ -76,7 +77,7 @@ body {
   width: 18px;
   height: 18px;
   border: 4px solid #000000;
-  background: #FFFEF0;
+  background: #fffef0;
   box-shadow: 4px 4px 0 0 #000000;
   animation: interview-loader-step 1100ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
@@ -87,13 +88,13 @@ body {
 
 .interview-page-loader-mark span:nth-child(2) {
   left: 44px;
-  background: #3300FF;
+  background: #3300ff;
   animation-delay: 150ms;
 }
 
 .interview-page-loader-mark span:nth-child(3) {
   left: 74px;
-  background: #FF5C00;
+  background: #ff5c00;
   animation-delay: 300ms;
 }
 
@@ -199,7 +200,7 @@ body {
   width: min(300px, 82vw);
   padding: 18px;
   border: 4px solid #000000;
-  background: #FFFEF0;
+  background: #fffef0;
   box-shadow: 8px 8px 0 0 #000000;
   text-align: left;
 }
@@ -220,21 +221,21 @@ body {
   width: 18px;
   height: 18px;
   border: 3px solid #000000;
-  background: #FF5C00;
+  background: #ff5c00;
   animation: feed-dot 650ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .processing-feed .feed-track {
   height: 20px;
   border: 4px solid #000000;
-  background: #E5E5E5;
+  background: #e5e5e5;
   overflow: hidden;
 }
 
 .processing-feed .feed-fill {
   height: 100%;
   width: 42%;
-  background: #FF5C00;
+  background: #ff5c00;
   animation: feed-progress 1400ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
@@ -265,7 +266,7 @@ body {
 @keyframes feed-dot {
   50% {
     transform: scale(1.25);
-    background: #FFEE00;
+    background: #ffee00;
   }
 }
 
@@ -299,10 +300,10 @@ body {
 
 .resume-layout-rail {
   padding: 24px;
-  background: #FFFEF0;
+  background: #fffef0;
 }
 
-.resume-layout-rail > div {
+.resume-layout-grid {
   counter-reset: section-counter;
   padding: 0;
   display: grid;
@@ -313,7 +314,7 @@ body {
   position: relative;
   padding: 18px 18px 18px 58px;
   border: 4px solid #000000;
-  background: #FFFFFF;
+  background: #ffffff;
   box-shadow: 4px 4px 0 0 #000000;
 }
 
@@ -328,46 +329,44 @@ body {
   display: grid;
   place-items: center;
   border: 3px solid #000000;
-  background: #FF5C00;
-  font: 900 12px var(--font-space-mono), monospace;
+  background: #ff5c00;
+  font:
+    900 12px var(--font-space-mono),
+    monospace;
 }
 
-.resume-layout-rail > div > .border-t-2 {
-  display: none;
-}
-
-.ready-layout-drill {
+.interview-ready-shell {
   max-width: 1180px;
   margin: 0 auto;
   padding: 32px 24px;
 }
 
-.ready-layout-drill > div {
+.interview-welcome-drill {
   max-width: none;
   align-items: stretch;
   min-height: 74vh;
 }
 
-.ready-layout-drill h1,
-.ready-layout-drill p {
+.interview-welcome-drill h1,
+.interview-welcome-drill p {
   text-align: left;
 }
 
-.ready-layout-drill > div > div:first-child {
+.interview-welcome-hero {
   text-align: left;
   align-self: stretch;
   border: 4px solid #000000;
-  background: #FFEE00;
+  background: #ffee00;
   padding: 24px;
   box-shadow: 8px 8px 0 0 #000000;
 }
 
-.ready-layout-drill > div > div:nth-child(2),
-.ready-layout-drill > div > div:nth-child(3) {
+.interview-welcome-content,
+.interview-welcome-note {
   align-self: stretch;
 }
 
-.ready-layout-drill > div > div:nth-child(3) {
+.interview-welcome-note {
   max-width: none;
   text-align: left;
 }
