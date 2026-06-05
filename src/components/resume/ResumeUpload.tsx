@@ -67,7 +67,6 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
         data-testid="dropzone"
       >
         <input {...getInputProps()} />
-        
         {file ? (
           <div className="flex flex-col items-center justify-center space-y-4">
             <div className="bg-primary p-4 border-4 border-black shadow-[4px_4px_0_0_#000]">
@@ -80,12 +79,7 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
               </p>
             </div>
             {!isUploading && (
-              <Button 
-                onClick={removeFile} 
-                variant="destructive"
-                className="mt-4"
-                size="sm"
-              >
+              <Button onClick={removeFile} variant="destructive" className="mt-4" size="sm">
                 <X className="mr-2 h-4 w-4" /> Remove
               </Button>
             )}
@@ -111,12 +105,21 @@ export default function ResumeUpload({ onFileSelect, isUploading = false }: Resu
             </div>
           </div>
         )}
-
         {isUploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-            <div className="text-center">
-              <div className="w-16 h-16 border-8 border-muted border-t-primary animate-spin mb-4 mx-auto" />
-              <p className="font-bold uppercase animate-pulse">Processing...</p>
+          <div className="absolute inset-0 flex items-center justify-center bg-[#FFFEF0] z-10">
+            <div className="processing-feed" role="status" aria-live="polite">
+              <div className="feed-header">
+                <span>Building interview</span>
+                <span className="feed-dot" aria-hidden="true" />
+              </div>
+              <div className="feed-track" aria-hidden="true">
+                <div className="feed-fill" />
+              </div>
+              <div className="feed-steps">
+                <span className="feed-step">&gt; Parsing PDF text</span>
+                <span className="feed-step">&gt; Extracting resume signals</span>
+                <span className="feed-step">&gt; Preparing first question</span>
+              </div>
             </div>
           </div>
         )}

@@ -108,7 +108,11 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col text-foreground">
       <header className="border-b-4 border-black p-6 flex justify-between items-center bg-background">
+
+
         <h1 className="text-3xl font-black uppercase tracking-tighter text-black">SAKSHAM</h1>
+
+
         <div className="flex items-center gap-6">
           <SignedIn>
             <nav className="flex gap-6">
@@ -140,25 +144,24 @@ export default function LandingPage() {
               SAKSHAM
             </h2>
             
-            <div className="flex flex-col items-center gap-4 mt-8">
-              <p className="text-2xl md:text-4xl font-bold text-primary uppercase tracking-tight">
+            <div className="tagline-press">
+              <p className="press-line text-2xl md:text-4xl font-bold text-primary uppercase tracking-tight">
                 Empowering you to shine in every interview!
               </p>
-              
-              <p className="text-xl md:text-3xl font-bold bg-accent text-black px-6 py-2 border-4 border-black shadow-[4px_4px_0_0_#000] rotate-1 inline-block">
+              <p className="press-label text-xl md:text-3xl font-bold bg-accent text-black px-6 py-2 border-4 border-black shadow-[4px_4px_0_0_#000] rotate-1 inline-block">
                 Har Interview Mein Kamyabi Ka Saathi
               </p>
             </div>
 
             <div className="max-w-2xl mx-auto mt-12 p-6 border-l-8 border-black bg-white/50 text-left">
               <p className="text-lg md:text-xl font-mono text-black font-bold leading-relaxed">
-                &gt; AI-driven mock interviews customized to your resume.
+                &gt; Upload your resume. Get questions that actually know it.
                 <br />
-                &gt; Real-time feedback.
+                &gt; Practice the interview before it practices you.
                 <br />
-                &gt; Personalized coaching.
+                &gt; Leave with feedback an interviewer could have written.
                 <br />
-                <span className="bg-primary text-black px-1">Neo-brutalist efficiency.</span>
+                <span className="bg-primary text-black px-1">Built for serious reps.</span>
               </p>
             </div>
           </div>

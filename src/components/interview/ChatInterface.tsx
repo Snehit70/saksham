@@ -100,7 +100,7 @@ export default function ChatInterface({ interviewId, initialMessages = [], isCom
   const isLoading = status === 'submitted' || status === 'streaming';
 
   return (
-    <Card className="flex flex-col h-[600px] w-full max-w-4xl mx-auto">
+    <Card className="interview-chat-panel flex flex-col h-[600px] w-full max-w-4xl mx-auto">
       <CardContent className="flex-1 p-0 overflow-hidden relative">
         <ScrollArea className="h-full p-4" ref={scrollRef}>
           <div className="space-y-4 pb-4">
